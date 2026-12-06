@@ -1,0 +1,109 @@
+---
+sidebar_position: 1
+title: Overall Perspective
+description: How Tantilium CloudRunner's layers, services, message bus and delivery pipeline fit together.
+hide_table_of_contents: true
+---
+
+import OverallArchitectureDiagram from "@site/src/components/diagrams/OverallArchitectureDiagram";
+import EventFlowDiagram from "@site/src/components/diagrams/EventFlowDiagram";
+
+# Overall Perspective
+
+Tantilium CloudRunner (TCR) is made of two codebases that work together: a **Next.js dashboard** and a set of **Go microservices** running in Kubernetes. They communicate in three ways:
+
+- **REST**: for requests a person or another service makes and waits for.
+- **RabbitMQ topic exchanges**: for events that many services react to independently.
+- **Kubernetes custom resources**: for desired state that controllers reconcile.
+
+The diagram below shows the whole platform, from the Launchpad tenants use to the clouds it runs on. The rest of this page describes each layer, then follows a request and an event through the services. For the interactive services view, see [Architecture](../concepts/architecture.mdx).
+
+## Architecture diagram
+
+One control plane over many clouds. Tenants work in CloudSpaces through the One-Touch Launchpad: deploy an app, add a database, create an environment. TCR turns each request into internal resources that its controllers and provider adapters reconcile into nodes, virtual clusters and managed services on AWS, Azure, OCI, GCP and more, spread across zones and regions.
+
+<OverallArchitectureDiagram />
+
+## The layers
+
+### 1. User interface
+
+Platform engineers, developers, SREs and FinOps practitioners use the same dashboard. Pages are server-rendered where possible and stream live data such as agent runs, logs and health.
+
+### 2. API gateway
+
+The dashboard never calls a backend service directly from the browser. Every call goes to a Next.js route under `/api/*`, which:
+
+1. **Authenticates** the request using the session's JWT issued by auth-service.
+2. **Rate-limits** per endpoint to protect downstream services.
+3. **Enforces an allowlist**: only known service hostnames can be proxied to, which prevents server-side request forgery.
+4. **Routes** the request to the right service based on its path prefix.
+5. **Load-balances** across service replicas through Kubernetes Services.
+
+Because backend URLs and credentials stay on the server, no CORS configuration is needed and no secrets reach the browser.
+
+### 3. Central management plane
+
+Go services, each owning one domain (clusters, apps, nodes, builds, security, incidents, cost and others), and the **analytics engine** for root cause analysis, resource optimization and predictive scaling. Services own their data in PostgreSQL and publish what they learn as events.
+
+### 4. Kubernetes-as-a-Service
+
+The clusters TCR runs for you. Each **host cluster** has a standard control plane. Every tenant has one or more **CloudSpaces**: virtual clusters (vClusters) with their own API server, on Karpenter node pools, with TCR's billing and resource controllers and AI agents.
+
+### 5. Platform tools
+
+Open-source tools that TCR configures and operates: Flux for delivery, Karpenter for nodes, Prometheus, Loki and Jaeger for observability, Trivy and Kyverno for scanning and policy, and cloud workload identity for IAM.
+
+## Following a request
+
+When a developer opens an application's page:
+
+1. The browser requests `/apps/checkout`. The Next.js server renders the page and calls `/api/apps/checkout`.
+2. The API route validates the session JWT and checks the caller may see this tenant's apps.
+3. The route proxies to **kubeopera-api**, which reads the app's record from PostgreSQL (through the cache service for hot data).
+4. For live status, kubeopera-api asks the tenant's vCluster for the Deployment's current state.
+5. The page streams in health, cost and recent events from **k8s-monitor**, **cost** and **incident-manager** in parallel.
+
+## Following an event
+
+Events move through the platform on RabbitMQ topic exchanges. The main example is the **reactive AI pipeline**: it detects problems, acts, measures the result and adjusts its thresholds, without a person for actions approved in advance.
+
+<EventFlowDiagram />
+
+1. **k8s-monitor** polls every registered cluster every 30 seconds and produces a `MetricPoint`.
+2. **observability-agent** stores a telemetry snapshot and publishes it to `observability.telemetry`.
+3. **analysis-agent** scores every metric against its adaptive threshold and publishes:
+   - **decisions** (`analysis.decisions`) for the action agent, and
+   - **insights** (`analysis.insights`) for the recommendation agent and agent runtime.
+4. **action-agent** executes auto-approved decisions against the Kubernetes API and reports each `ActionOutcome`.
+5. **feedback-agent** compares the next snapshot with the pre-action baseline and publishes a reinforcement or correction signal.
+6. **analysis-agent** consumes those signals and adjusts its thresholds.
+
+In parallel, **recommendation-agent** turns insights into prioritized recommendations, and **agent-runtime** automatically launches an SRE investigation when the risk score passes 70.
+
+See [Reactive AI Pipeline](../agentic-ai/pipeline.mdx) for details.
+
+## Desired state and delivery
+
+Applications, tenants and clusters are declared as custom resources:
+
+| Resource | Reconciled by | Result |
+| --- | --- | --- |
+| `HostCluster` | host-cluster-controller | A registered or newly provisioned cluster with Flux and a GitOps tree of its own. |
+| `Tenant` | tenant-controller | An isolated tenant with its vCluster, quotas and RBAC. |
+| `KubeOperaApp` | app-controller | Generated manifests committed to Git and delivered by Flux into the tenant's vCluster. |
+| `AdvisorAgent` | advisor-controller | A per-app AI advisor that watches the app and recommends improvements. |
+
+Because every change goes through Git and Flux, each change can be reviewed and reverted, and drift is corrected automatically.
+
+## Deployment topology
+
+TCR itself is deployed with GitOps. An environment is a directory in the deployment repository that Flux reconciles: cluster add-ons (cert-manager, ingress-nginx, monitoring, policy), PostgreSQL, RabbitMQ and every platform service. Platform services run in the `kubeopera-*` namespaces, most of them in `kubeopera-core`.
+
+See [Installation](../tutorials/installation.md) to deploy your own environment and [Setup](../guides/setup.md) for how an environment is structured.
+
+## Next steps
+
+- **[Components](../concepts/components.md)**: what each component is responsible for.
+- **[Core Services](../services/overview.md)**: operate and configure individual services.
+- **[AI Agents](../agentic-ai/overview.mdx)**: the autonomous pipeline and reasoning runtime.

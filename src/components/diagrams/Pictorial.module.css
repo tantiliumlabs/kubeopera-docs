@@ -1,0 +1,256 @@
+/* Pictorial diagrams: menu maps, nested trees, step flows, data models and
+   loops. Same tokens as MLPipelineDiagram.module.css: theme-aware (light +
+   dark), min 12px text, accents tuned per theme. */
+
+.root {
+  --d-bg: #ffffff;
+  --d-surface: #ffffff;
+  --d-border: #e4dff0;
+  --d-text: #1a0a2e;
+  --d-muted: #5c4a70;
+  --d-brand: #be185d;
+  --d-arrow: #8a78a6;
+  --mono: var(--ifm-font-family-monospace, monospace);
+
+  background: var(--d-bg);
+  border: 1px solid var(--d-border);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 24px 0;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--d-text);
+  container-type: inline-size;
+}
+html[data-theme='dark'] .root {
+  --d-bg: #0d0a1a;
+  --d-surface: #161226;
+  --d-border: #2e2645;
+  --d-text: #f3eefc;
+  --d-muted: #b7abd0;
+  --d-brand: #f472b6;
+  --d-arrow: #7d6f9e;
+}
+
+/* Accent palette, cycled across cards */
+.c0 { --accent: #be185d; } .c1 { --accent: #0e7490; } .c2 { --accent: #6d28d9; }
+.c3 { --accent: #c2410c; } .c4 { --accent: #15803d; } .c5 { --accent: #1d4ed8; }
+html[data-theme='dark'] .c0 { --accent: #f472b6; } html[data-theme='dark'] .c1 { --accent: #5ad1e6; }
+html[data-theme='dark'] .c2 { --accent: #b69cff; } html[data-theme='dark'] .c3 { --accent: #fb923c; }
+html[data-theme='dark'] .c4 { --accent: #5ee08c; } html[data-theme='dark'] .c5 { --accent: #7cb4ff; }
+
+.header { margin-bottom: 16px; }
+.title { font-family: 'Sora', 'DM Sans', sans-serif; font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.subtitle { font-size: 14px; line-height: 1.5; color: var(--d-muted); margin: 0; }
+
+.mono { font-family: var(--mono); }
+.note {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--accent, var(--d-brand));
+  background: color-mix(in srgb, var(--accent, var(--d-brand)) 10%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent, var(--d-brand)) 35%, var(--d-border));
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+/* ---------- MenuMap ---------- */
+.menuGrid {
+  columns: 3 210px;
+  column-gap: 14px;
+}
+.menuCard {
+  break-inside: avoid;
+  margin: 0 0 14px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--d-border));
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+}
+.menuCardSingle { padding-bottom: 10px; }
+.menuHead { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.menuNum {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  font-size: 12px; font-weight: 700; color: var(--d-bg); background: var(--accent);
+}
+.menuItems { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.menuItem {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 14px; line-height: 1.4;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+}
+.menuItem::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 70%, transparent); flex-shrink: 0;
+}
+
+/* ---------- TreeMap (nested boxes) ---------- */
+.treeBox {
+  background: color-mix(in srgb, var(--accent) 4%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--d-border));
+  border-radius: 12px;
+  padding: 12px;
+}
+.treeBox .treeBox { border-style: dashed; }
+.treeHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.treeLabel { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--accent); }
+.treeKids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+/* A folder with many entries takes the full row and lays them out in columns. */
+.treeWide { grid-column: 1 / -1; }
+.treeLeaf {
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.treeLeaf .treeLabel { color: var(--d-text); font-size: 13.5px; }
+.leafNote { font-size: 13px; line-height: 1.45; color: var(--d-muted); }
+
+/* ---------- StepFlow ---------- */
+.flowSection + .flowSection { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--d-border); }
+.flowHeading { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--d-muted); margin: 0 0 10px; }
+.flow { display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+.trigger {
+  align-self: center;
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  color: var(--d-bg); background: var(--d-brand);
+  border-radius: 999px; padding: 4px 14px;
+}
+.step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--d-border));
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stepNum {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  font-size: 13px; font-weight: 700; color: var(--d-bg); background: var(--accent);
+}
+.stepBody { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.stepTitle { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.stepDetail { font-size: 14px; line-height: 1.5; color: var(--d-muted); }
+.stepList { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+.stepList li { margin: 1px 0; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chainArrow { color: var(--d-arrow); font-weight: 700; }
+.tagSep { font-size: 13px; color: var(--d-muted); }
+.chip {
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+  background: var(--d-surface); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--d-border));
+  border-radius: 6px; padding: 2px 8px; color: var(--d-text);
+}
+.fan { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.fanItem {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--d-surface); border: 1px solid var(--d-border);
+  border-top: 3px solid var(--accent); border-radius: 8px; padding: 6px 9px;
+}
+.fanName { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.fanDetail { font-size: 12.5px; line-height: 1.4; color: var(--d-muted); }
+.stepCode {
+  margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+  background: var(--d-bg); border: 1px solid var(--d-border); border-radius: 8px;
+  padding: 8px 10px; overflow-x: auto; white-space: pre;
+}
+.arrow { display: flex; justify-content: center; padding: 5px 0; color: var(--d-arrow); }
+.arrowSvg { width: 16px; height: 22px; }
+.poll {
+  align-self: center; display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--d-muted);
+}
+.poll svg { width: 16px; height: 22px; color: var(--d-arrow); transform: rotate(180deg); }
+
+/* ---------- EntityModel ---------- */
+.entities { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; align-items: start; }
+.entity {
+  background: var(--d-surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--d-border));
+  border-radius: 10px;
+  overflow: hidden;
+}
+.entityHead {
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  color: var(--d-bg); background: var(--accent);
+  padding: 7px 12px;
+}
+.entityRows { display: flex; flex-direction: column; }
+.row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--d-border);
+  font-size: 13px;
+}
+.row:first-child { border-top: 0; }
+.field { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--d-text); }
+.fieldName { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.typeText { font-family: var(--mono); font-size: 12px; color: var(--d-muted); }
+.pill {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 10%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--d-border));
+  border-radius: 999px; padding: 0 7px; color: var(--d-text);
+}
+.rowNote { font-size: 12.5px; color: var(--d-muted); }
+.nested { margin: 0; padding: 0 0 2px; width: 100%; }
+.nested .entity { border-style: dashed; margin-top: 4px; }
+.nested .entityHead { font-size: 12.5px; padding: 4px 10px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--d-surface)); }
+
+/* ---------- Loop ---------- */
+.loop { max-width: 640px; margin: 0 auto; }
+.loopRow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 6px; }
+.loopNode {
+  text-align: center;
+  background: color-mix(in srgb, var(--accent) 6%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--d-border));
+  border-top: 4px solid var(--accent);
+  border-radius: 10px; padding: 10px 8px;
+}
+.loopLabel { font-size: 16px; font-weight: 700; }
+.loopSub { font-size: 13px; color: var(--d-muted); }
+.loopArrow { display: flex; align-items: center; color: var(--d-arrow); }
+.loopArrow svg { width: 16px; height: 22px; transform: rotate(-90deg); }
+.loopBack {
+  margin: 0 calc(100% / 6) 0;
+  height: 26px;
+  border: 2px solid var(--d-arrow);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  position: relative;
+}
+.loopBack::before {
+  content: ''; position: absolute; left: -7px; top: -2px;
+  border: 6px solid transparent; border-bottom: 9px solid var(--d-arrow); border-top: 0;
+}
+.loopBackLabel {
+  display: block; text-align: center; margin-top: 6px;
+  font-size: 13px; font-weight: 600; color: var(--d-muted);
+}
+
+@container (max-width: 520px) {
+  .loopRow { grid-template-columns: minmax(0, 1fr); }
+  .loopArrow { justify-content: center; }
+  .loopArrow svg { transform: none; }
+  .loopBack { display: none; }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 640px) {
+  .root { padding: 14px 12px; }
+}

@@ -1,0 +1,214 @@
+.hero {
+  padding: 56px 0 40px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  background: radial-gradient(1400px 520px at 50% 0%, rgba(59, 130, 246, 0.10), rgba(255, 255, 255, 0));
+}
+
+html[data-theme='dark'] .hero {
+  background:
+    radial-gradient(800px 400px at 10% 0%, rgba(236, 72, 153, 0.16), transparent 60%),
+    radial-gradient(880px 460px at 92% 6%, rgba(139, 92, 246, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(26, 10, 46, 0.55), rgba(26, 10, 46, 0));
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  align-items: center;
+}
+
+@media (max-width: 996px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.heroLeft {
+  max-width: 560px;
+}
+
+.heroRight {
+  display: flex;
+  justify-content: center;
+}
+
+.heroArtFrame {
+  width: 100%;
+  max-width: 540px;
+  border-radius: 20px;
+  transition: transform 180ms ease;
+}
+
+.heroArtFrame:hover {
+  transform: translateY(-4px);
+}
+
+.heroArt {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme='light'] .heroArt {
+  border-color: rgba(215, 38, 255, 0.12);
+  box-shadow: 0 20px 48px rgba(46, 20, 163, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroArtFrame {
+    transition: none;
+  }
+
+  .heroArtFrame:hover {
+    transform: none;
+  }
+}
+
+html[data-theme='dark'] .heroArt {
+  border-color: rgba(236, 72, 153, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.28);
+}
+
+.heroTitle {
+  font-size: 56px;
+  line-height: 1.02;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  margin: 0 0 14px;
+  color: var(--ifm-font-color-base);
+}
+
+html[data-theme='dark'] .heroTitle {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  max-width: 520px;
+}
+
+html[data-theme='dark'] .heroSubtitle {
+  color: rgba(148, 163, 184, 0.95);
+}
+
+.section {
+  padding: 28px 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.sectionSubtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ifm-color-emphasis-600);
+}
+
+html[data-theme='dark'] .sectionSubtitle {
+  color: rgba(148, 163, 184, 0.9);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 996px) {
+  .cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .heroTitle {
+    font-size: 40px;
+  }
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: block;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 14px;
+  background: var(--ifm-background-surface-color);
+  text-decoration: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+html[data-theme='dark'] .card {
+  border-color: rgba(236, 72, 153, 0.14);
+  background: rgba(36, 16, 62, 0.74);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.10);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+html[data-theme='dark'] .card:hover {
+  border-color: rgba(244, 114, 182, 0.4);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.32);
+}
+
+.cardKicker {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 10px;
+}
+
+html[data-theme='dark'] .cardKicker {
+  color: rgba(244, 114, 182, 0.76);
+}
+
+.cardTitle {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--ifm-font-color-base);
+}
+
+html[data-theme='dark'] .cardTitle {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.cardDescription {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+}
+
+html[data-theme='dark'] .cardDescription {
+  color: rgba(148, 163, 184, 0.9);
+}

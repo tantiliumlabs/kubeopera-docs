@@ -1,0 +1,88 @@
+---
+sidebar_position: 1
+description: "Tantilium CloudRunner's two AI systems, the reactive pipeline and the reasoning runtime, and how they work together."
+---
+
+import AgentMeshDiagram from '@site/src/components/diagrams/AgentMeshDiagram';
+
+# AI Agents
+
+Tantilium CloudRunner (TCR) runs two AI systems:
+
+- A **reactive pipeline**: small services that analyse every cluster continuously, fix known problems automatically and adjust from the results.
+- A **reasoning runtime**: Claude agents that investigate open-ended questions step by step with live tools, and report what they find.
+
+The reactive pipeline handles known problems within seconds. The reasoning runtime handles problems that need investigation. They share data and hand work to each other.
+
+## Agent mesh
+
+<AgentMeshDiagram />
+
+## Two systems at a glance
+
+| | Reactive pipeline | Reasoning runtime |
+| --- | --- | --- |
+| **Triggered by** | Every telemetry cycle (30 seconds) | A person, another service, or automatically when risk exceeds 70 |
+| **Speed** | Under 2 seconds end to end | 30 seconds to a few minutes per run |
+| **Intelligence** | Statistical detection (adaptive Z-scores), plus Claude for recommendations | Claude with extended thinking and tool use |
+| **Acts by** | Kubernetes remediations: scale, restart, cordon | Investigating and proposing prioritized actions, or taking them when permitted |
+| **Produces** | Action outcomes, feedback signals, recommendations | An agent run with findings and a full tool-call history |
+| **Learns from** | Measured outcomes of its own actions, per cluster and metric | Run history and context supplied for each run |
+
+## The reactive pipeline
+
+Five services, connected by RabbitMQ topic exchanges, form a feedback loop:
+
+1. **k8s-monitor** collects a `MetricPoint` from every cluster every 30 seconds.
+2. **[observability-agent](./observability-agent.md)** stores a telemetry snapshot and publishes it to `observability.telemetry`.
+3. **[analysis-agent](./analysis-agent.md)** detects anomalies, scores risk and decides what to do.
+4. **[action-agent](./action-agent.md)** carries out decisions that are approved to run automatically.
+5. **[feedback-agent](./feedback-agent.md)** measures whether each action helped and tells the analysis agent, which tunes its thresholds.
+
+Alongside the loop, **[recommendation-agent](./recommendation-agent.md)** turns insights into recommendations and **[agent-runtime](./agent-runtime.md)** launches an investigation when risk is high.
+
+Read [Reactive AI Pipeline](./pipeline.mdx) for a full walkthrough.
+
+## The reasoning runtime
+
+**[agent-runtime](./agent-runtime.md)** runs agents using the **ReAct** pattern: *reason, act, observe, repeat*. At each step the agent reviews what it knows, calls a tool to learn more or to act, reads the result and decides the next step, until it can answer.
+
+TCR includes seven agents. Each can be launched from the dashboard or the API, and each is limited to the tools for its domain.
+
+| Agent | Scope |
+| --- | --- |
+| `sre_orchestrator` | Open-ended investigation, with every tool. |
+| `security_auditor` | Security posture, findings and RBAC. |
+| `cost_optimizer` | Spend, idle capacity, rightsizing and scaling decisions. |
+| `incident_responder` | Triage and remediation of active incidents. |
+| `node_ops` | Node pools, capacity, consolidation and node health, through [nodes-manager](../services/nodes-manager.md). |
+| `load_test_analyst` | Performance and load-test results. |
+| `app_advisor` | One application's configuration and health. |
+
+## Human control
+
+All automation in TCR is subject to these controls:
+
+- **Approval rules.** Every decision carries `AutoApprove`. Actions that are not auto-approved wait in an approval queue for a person (or an authorized agent) to approve or reject.
+- **Guardrails.** Actions respect PodDisruptionBudgets, and scale-ups are verified afterwards and reverted automatically if health drops.
+- **Audit.** Every action, decision, tool call and agent step is recorded with its reason and outcome.
+
+## RabbitMQ exchanges
+
+| Exchange | Producer | Consumers |
+| --- | --- | --- |
+| `observability.telemetry` | observability-agent-srv | analysis-agent-srv |
+| `analysis.decisions` | analysis-agent-srv | action-agent-srv |
+| `analysis.insights` | analysis-agent-srv | recommendation-agent-srv, agent-runtime |
+| `action.outcomes` | action-agent-srv | feedback-agent-srv |
+| `feedback.signals` | feedback-agent-srv | analysis-agent-srv |
+| `security.posture` | security-collector | incident-manager |
+| `cicd.events` | cicd-gateway | observability-agent-srv, incident-manager |
+
+Deployment events from `cicd.events` let the pipeline distinguish a failure that follows a deploy from other failures, and let incidents link to the likely change.
+
+## Next steps
+
+- **[Reactive AI Pipeline](./pipeline.mdx)**: the loop in depth.
+- **[Agent runtime](./agent-runtime.md)**: agents, tools and how runs work.
+- **[Your first AI investigation](../tutorials/ai-investigation.md)**: try it yourself.

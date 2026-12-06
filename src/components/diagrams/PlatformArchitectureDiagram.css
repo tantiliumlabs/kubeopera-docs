@@ -1,0 +1,157 @@
+/* Platform architecture diagram. Global stylesheet, every selector scoped under .ko-arch.
+   Colours read the site's Infima variables, so the diagram follows the live light/dark theme. */
+.ko-arch{
+  --pa-bg:var(--ifm-background-color);
+  --pa-surface:var(--ifm-card-background-color,var(--ifm-background-surface-color));
+  --pa-band:var(--ifm-color-emphasis-100);
+  --pa-tenant:var(--ifm-color-emphasis-0);
+  --pa-ink:var(--ifm-font-color-base);
+  --pa-muted:var(--ifm-color-emphasis-700);
+  --pa-line:var(--ifm-color-emphasis-300);
+  --pa-edge:var(--ifm-color-emphasis-500);
+  --pa-accent:var(--ifm-color-primary);
+  --pa-accent-dark:var(--ifm-color-primary-dark);
+  --pa-on-accent:#ffffff;
+  --pa-t1:#6b4fd8; --pa-t2:#b86e00; --pa-t3:#2f8a3f;
+  --pa-danger:var(--ifm-color-danger);
+  --pa-down:var(--ifm-color-danger-contrast-background);
+  --pa-radius:var(--ifm-global-radius);
+  --pa-shadow:var(--ifm-global-shadow-lw);
+  --pa-f-body:var(--ifm-font-family-base);
+  --pa-f-display:var(--ifm-heading-font-family,var(--pa-f-body));
+  --pa-f-mono:var(--ifm-font-family-monospace);
+  container-type:inline-size;
+  display:flex;flex-direction:column;gap:24px;margin:8px 0 32px;
+  color:var(--pa-ink);font-family:var(--pa-f-body);line-height:1.65;
+}
+[data-theme="dark"] .ko-arch{
+  --pa-on-accent:#0b1620;
+  --pa-t1:#a993ff; --pa-t2:#f2b544; --pa-t3:#6fcf7c;
+}
+.ko-arch *{box-sizing:border-box}
+
+/* walkthrough bar: Infima admonition (info) look */
+.ko-arch .pa-controls{display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--pa-accent) 7%,var(--pa-bg));border:1px solid color-mix(in srgb,var(--pa-accent) 30%,var(--pa-line));border-left:5px solid var(--pa-accent);border-radius:var(--pa-radius);padding:14px 16px}
+.ko-arch .pa-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ko-arch .pa-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pa-accent-dark);margin-right:6px}
+[data-theme="dark"] .ko-arch .pa-label{color:var(--pa-accent)}
+.ko-arch button{font:inherit;cursor:pointer}
+.ko-arch .scn{font-size:14px;font-weight:600;padding:5px 14px;border-radius:var(--pa-radius);border:1px solid var(--pa-accent);background:transparent;color:var(--pa-accent);line-height:1.5;transition:background .15s,color .15s}
+.ko-arch .scn:hover{background:color-mix(in srgb,var(--pa-accent) 12%,transparent)}
+.ko-arch .scn[aria-pressed="true"]{background:var(--pa-accent);color:var(--pa-on-accent)}
+.ko-arch .pa-step-row{gap:12px;align-items:flex-start}
+.ko-arch .pa-stepbtns{display:flex;gap:6px;flex:none}
+.ko-arch .pa-sb{min-width:34px;height:32px;border-radius:var(--pa-radius);border:1px solid var(--pa-line);background:var(--pa-surface);color:var(--pa-ink);font-size:13px;display:grid;place-items:center;box-shadow:var(--pa-shadow)}
+.ko-arch .pa-sb:hover:not(:disabled){border-color:var(--pa-accent)}
+.ko-arch .pa-sb:disabled{opacity:.4;cursor:default}
+.ko-arch .pa-sb.play{min-width:76px;padding:0 14px;font-weight:600;background:var(--pa-accent);border-color:var(--pa-accent);color:var(--pa-on-accent)}
+.ko-arch .pa-counter{font-family:var(--pa-f-mono);font-size:12.5px;color:var(--pa-muted);flex:none;padding-top:6px;font-variant-numeric:tabular-nums;min-width:66px}
+.ko-arch .pa-caption{flex:1 1 320px;min-width:0;margin:0;padding-top:3px;font-size:15px;text-wrap:pretty}
+.ko-arch .pa-caption.idle{color:var(--pa-muted)}
+.ko-arch .pa-clear{margin-left:auto;font-size:13px;padding:5px 10px;border-radius:var(--pa-radius);border:1px solid transparent;background:transparent;color:var(--pa-muted)}
+.ko-arch .pa-clear:hover{color:var(--pa-ink);border-color:var(--pa-line)}
+.ko-arch button:focus-visible,.ko-arch .node:focus-visible{outline:2px solid var(--pa-accent);outline-offset:2px}
+
+/* drawing + inspector: side by side when the content column is wide enough, stacked otherwise */
+.ko-arch .pa-main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@container (min-width: 1240px){
+  .ko-arch .pa-main{grid-template-columns:minmax(0,1fr) 320px}
+  .ko-arch .pa-panel{position:sticky}
+}
+.ko-arch figure{margin:0;min-width:0;background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:var(--pa-radius);padding:12px 12px 14px;box-shadow:var(--pa-shadow)}
+.ko-arch .pa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ko-arch .pa-svg{display:block;width:100%;min-width:940px;height:auto}
+.ko-arch figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--pa-muted);padding:10px 6px 0;border-top:1px solid var(--pa-line);margin-top:8px}
+.ko-arch .lg{display:inline-flex;align-items:center;gap:6px}
+.ko-arch .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ko-arch .sw.t1{background:var(--pa-t1)}.ko-arch .sw.t2{background:var(--pa-t2)}.ko-arch .sw.t3{background:var(--pa-t3)}
+.ko-arch .sw.cp{background:transparent;border:1.5px solid var(--pa-ink)}
+.ko-arch .ln{width:22px;height:0;border-top:2px solid var(--pa-edge);display:inline-block}
+.ko-arch .ln.flow{border-top:2px dashed var(--pa-accent)}
+.ko-arch .ln.dash{border-top:2px dotted var(--pa-edge)}
+
+/* inspector */
+.ko-arch .pa-panel{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:var(--pa-radius);padding:18px;top:calc(var(--ifm-navbar-height,0px) + 16px);display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--pa-shadow)}
+.ko-arch .pa-panel .kind{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pa-accent);margin:0}
+.ko-arch .pa-panel h2{font-family:var(--pa-f-display);font-weight:700;font-size:22px;line-height:1.25;margin:0;text-wrap:balance}
+.ko-arch .pa-panel p{margin:0;font-size:15px;text-wrap:pretty}
+.ko-arch .pa-panel ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.ko-arch .pa-panel li{margin:0}
+.ko-arch .pa-panel pre{margin:0;font-family:var(--pa-f-mono);font-size:12.5px;line-height:1.6;background:var(--ifm-code-background,var(--pa-band));border:1px solid var(--pa-line);border-radius:var(--pa-radius);padding:12px 14px;overflow-x:auto;color:var(--pa-ink)}
+.ko-arch .pa-panel pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+.ko-arch .hint{font-size:13px;color:var(--pa-muted)}
+
+/* design-rule cards */
+.ko-arch .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.ko-arch .rule{min-width:0;padding:16px 18px;border:1px solid var(--pa-line);border-radius:calc(var(--pa-radius) * 2);background:var(--pa-surface);box-shadow:var(--pa-shadow);transition:border-color .15s}
+.ko-arch .rule:hover{border-color:var(--pa-accent)}
+.ko-arch .rule h3{font-family:var(--pa-f-display);font-size:18px;font-weight:700;margin:0 0 6px}
+.ko-arch .rule p{margin:0;font-size:15px;color:var(--pa-muted);text-wrap:pretty}
+.ko-arch .rule code{font-family:var(--pa-f-mono);font-size:13px;color:var(--pa-ink);background:var(--pa-band);border:1px solid var(--pa-line);border-radius:var(--pa-radius);padding:.05rem .3rem}
+
+/* ---------- SVG ---------- */
+.ko-arch .pa-svg text{font-family:var(--pa-f-body)}
+.ko-arch .bandrect{fill:var(--pa-band);stroke:var(--pa-line);stroke-width:1}
+.ko-arch .band-label{font-family:var(--pa-f-mono)!important;font-size:10.5px;font-weight:600;letter-spacing:.1em;fill:var(--pa-muted)}
+.ko-arch .band-note{font-size:11px;fill:var(--pa-muted)}
+.ko-arch .node{cursor:pointer;transition:opacity .25s}
+.ko-arch .node .box{fill:var(--pa-surface);stroke:var(--pa-line);stroke-width:1.2;transition:stroke .2s,fill .2s}
+.ko-arch .node:hover .box{stroke:var(--pa-accent)}
+.ko-arch .node.crd .box{fill:color-mix(in srgb,var(--pa-accent) 10%,var(--pa-surface));stroke:color-mix(in srgb,var(--pa-accent) 55%,var(--pa-line))}
+.ko-arch .node.container .box{fill:var(--pa-bg)}
+.ko-arch .node.cs .box{fill:var(--pa-tenant);stroke:var(--pa-t1);stroke-width:1.5;stroke-dasharray:6 4}
+.ko-arch .node.cs2 .box{fill:var(--pa-tenant);stroke:var(--pa-t2);stroke-dasharray:6 4}
+.ko-arch .node.cs3 .box{fill:var(--pa-tenant);stroke:var(--pa-t3);stroke-dasharray:6 4}
+.ko-arch .console-a{stop-color:var(--pa-accent)}
+.ko-arch .console-b{stop-color:var(--ifm-color-secondary,var(--pa-t1))}
+.ko-arch .node.console .box{fill:color-mix(in srgb,var(--pa-accent) 8%,var(--pa-surface));stroke:url(#ko-arch-console);stroke-width:1.8}
+.ko-arch .console-dot{fill:var(--pa-edge)}
+.ko-arch .node.console:hover .console-dot{fill:var(--pa-accent)}
+.ko-arch .node.region .box{fill:var(--pa-band);stroke:var(--pa-line)}
+.ko-arch .t-title{font-size:13px;font-weight:600;fill:var(--pa-ink)}
+.ko-arch .t-title.mono{font-family:var(--pa-f-mono)!important;font-size:12.5px;font-weight:600}
+.ko-arch .t-sub{font-size:11px;fill:var(--pa-muted)}
+.ko-arch .t-small{font-size:10px;fill:var(--pa-muted);font-family:var(--pa-f-mono)!important}
+.ko-arch .chip .box{fill:var(--pa-surface)}
+.ko-arch .chip text{font-family:var(--pa-f-mono)!important;font-size:10.5px;fill:var(--pa-ink)}
+.ko-arch .npchip .box{fill:var(--pa-surface);stroke:var(--pa-t1);stroke-width:1.2}
+.ko-arch .npchip text{font-family:var(--pa-f-mono)!important;font-size:9.5px;fill:var(--pa-ink)}
+.ko-arch .zcol{fill:var(--pa-surface);stroke:var(--pa-line);stroke-width:1;stroke-dasharray:3 3}
+.ko-arch .cpchip .box{fill:var(--pa-surface);stroke:var(--pa-ink);stroke-width:1.4}
+.ko-arch .cpchip text{font-family:var(--pa-f-mono)!important;font-size:9.5px;fill:var(--pa-ink)}
+.ko-arch .worker .box{stroke:none}
+.ko-arch .worker.tA .box{fill:var(--pa-t1)} .ko-arch .worker.tG .box{fill:var(--pa-t2)} .ko-arch .worker.tI .box{fill:var(--pa-t3)}
+.ko-arch .worker:hover .box{stroke:var(--pa-ink);stroke-width:1.5}
+.ko-arch .edge path{fill:none;stroke:var(--pa-edge);stroke-width:1.4;transition:stroke .2s}
+.ko-arch .edge.dashed path{stroke-dasharray:2 4}
+.ko-arch .e-label{font-size:10.5px;fill:var(--pa-muted);paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+.ko-arch .halo-bg{stroke:var(--pa-surface)} .ko-arch .halo-band{stroke:var(--pa-band)} .ko-arch .halo-cs{stroke:var(--pa-tenant)}
+.ko-arch .ah{fill:var(--pa-edge)} .ko-arch .ah-on{fill:var(--pa-accent)}
+.ko-arch .edge{transition:opacity .25s}
+
+.ko-arch .appear:not(.shown){opacity:0!important;pointer-events:none}
+.ko-arch .appear.shown .box{animation:ko-arch-pop .5s ease-out}
+@keyframes ko-arch-pop{from{transform-box:fill-box;transform-origin:center;transform:scale(.3)}to{transform-box:fill-box;transform-origin:center;transform:scale(1)}}
+
+.ko-arch .pa-svg.focus .node:not(.on):not(.trail){opacity:.25}
+.ko-arch .pa-svg.focus .edge:not(.on):not(.trail){opacity:.18}
+.ko-arch .node.on .box{stroke:var(--pa-accent)!important;stroke-width:2.4!important;stroke-dasharray:none!important}
+.ko-arch .node.trail .box{stroke:var(--pa-accent)!important;stroke-opacity:.5!important;stroke-dasharray:none!important}
+.ko-arch .worker.on .box{stroke:var(--pa-accent);stroke-width:2.4}
+.ko-arch .edge.on path{stroke:var(--pa-accent);stroke-width:2;stroke-dasharray:6 5;animation:ko-arch-flow 1.8s linear infinite}
+.ko-arch .edge.trail path{stroke:var(--pa-accent);stroke-opacity:.5}
+.ko-arch .edge.on .e-label{fill:var(--pa-accent);font-weight:600}
+@keyframes ko-arch-flow{to{stroke-dashoffset:-22}}
+
+.ko-arch .down .box{fill:var(--pa-down)!important;stroke:var(--pa-danger)!important;stroke-dasharray:4 3!important}
+.ko-arch .down text{fill:var(--pa-danger)!important}
+.ko-arch .worker.down .box{fill:var(--pa-down)!important;stroke:var(--pa-danger)!important;stroke-width:1.2}
+.ko-arch .zcol.down{stroke:var(--pa-danger)}
+.ko-arch .downmark{fill:var(--pa-danger);font-family:var(--pa-f-mono)!important;font-size:11px;font-weight:600;opacity:0}
+.ko-arch .downmark.shown{opacity:1}
+
+@media (prefers-reduced-motion: reduce){
+  .ko-arch .edge.on path{animation:none}
+  .ko-arch .appear.shown .box{animation:none}
+  .ko-arch .node,.ko-arch .edge{transition:none}
+}

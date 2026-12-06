@@ -1,0 +1,18 @@
+---
+sidebar_position: 2
+title: Architecture
+description: "One Kubernetes control plane over many clouds: access, federated control plane, tenant CloudSpaces and the multi-cloud infrastructure layer."
+hide_table_of_contents: true
+---
+
+import SystemArchitectureDiagram from "@site/src/components/diagrams/SystemArchitectureDiagram";
+
+# Tantilium CloudRunner architecture {#kubeopera-architecture}
+
+One Kubernetes control plane over many clouds. Tenants work in CloudSpaces and describe what they need as custom resources. Tantilium CloudRunner's controllers and provider adapters turn those into nodes, vClusters and managed services on AWS, Azure, Google Cloud, Oracle Cloud and on-premises infrastructure, across zones and regions.
+
+Select a component to see what it does.
+
+<SystemArchitectureDiagram />
+
+For how the dashboard, Go services, message bus and delivery pipeline fit together, see [Overall Perspective](../platform/system-architecture.mdx).

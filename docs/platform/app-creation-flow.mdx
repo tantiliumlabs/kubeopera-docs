@@ -1,0 +1,81 @@
+---
+sidebar_position: 8
+description: Deploy an application from a container image or a GitHub repository, and what happens between Deploy and a live app.
+---
+
+import AppCreationFlowDiagram from '@site/src/components/diagrams/AppCreationFlowDiagram';
+
+# App Creation Flow
+
+This page describes what happens between selecting **Deploy** in the Deploy Application wizard and a live, reachable app with a TLS certificate. It usually takes a few minutes.
+
+Every tenant deploys into their own **vCluster** (see [CloudSpaces](./cloudspaces.md)) on an existing host cluster. No infrastructure is built per app, and every app is isolated from other tenants.
+
+<AppCreationFlowDiagram />
+
+## Sources
+
+An app starts from one of two sources:
+
+- **A container image**: any image in a public or private registry. Tantilium CloudRunner (TCR) deploys it directly.
+- **A GitHub repository**: TCR builds an image first, then deploys it.
+
+For a repository, **build-service** runs a Kaniko build in the host cluster's `kubeopera-builds` namespace using the Dockerfile path and build context you choose, and pushes the result to TCR's built-in registry, where each tenant's images are isolated. From then on the built image follows the same path as a registry image. A pipeline is registered for the repository, so the build appears in [Pipelines](./pipelines.md). See [build-service](../services/build-service.md).
+
+## What the wizard asks for
+
+| Field | Notes |
+| --- | --- |
+| **Name** | Used for the app's namespace and web address. |
+| **Source** | A container image, or a GitHub repository with a Dockerfile path and build context. |
+| **Registry credentials** | Only for private images or private base images. |
+| **Target vCluster** | Shown only when your CloudSpace has more than one vCluster. |
+| **Port** | The port your container listens on. |
+| **Environment variables** | Plain values, or references to an existing Secret. |
+| **Resources** | CPU and memory requests and limits. |
+| **Autoscaling** | Optional minimum and maximum replicas and a CPU target. |
+| **TLS** | On by default. TCR issues a certificate for the app. |
+
+## What happens when you deploy
+
+1. **Desired state is recorded.** kubeopera-api saves the app and creates a `KubeOperaApp` custom resource with your configuration.
+2. **Manifests are generated.** app-controller reconciles the resource and asks the app service to generate Kubernetes manifests: a Deployment, Service, Ingress and Namespace, plus anything else the configuration needs.
+3. **Manifests are committed to Git.** app-controller pushes them to the fleet repository, so every deployment is versioned and reviewable.
+4. **Flux deploys inside your vCluster.** A Flux `GitRepository` and `Kustomization` inside your vCluster apply the commit there, so your workloads never run in shared host namespaces.
+5. **Ingress and TLS are set up.** The generated Ingress requests a certificate from cert-manager using a DNS-01 challenge. vCluster syncs the Ingress to the host cluster, where cert-manager and external-dns issue the certificate and create the DNS record.
+6. **The app gets an address.** TCR assigns `<app>-<cloudspace>.apps.kubeopera.io`, or an address on your own domain if one is configured.
+
+Deleting an app reverses these steps: its manifests are removed from Git and Flux deletes every resource it created.
+
+## Deployment progress
+
+The wizard's progress view reports actual state, not elapsed time. It checks three things in order:
+
+1. **GitOps sync**: has Flux applied the latest commit?
+2. **Workload readiness**: are the Deployment's pods ready inside your vCluster?
+3. **Reachability**: does an HTTPS request to the app's address succeed?
+
+The **View live app** link appears only once the app responds.
+
+:::note Deployment time
+On a first deploy with TLS, most of the time is certificate issuance: DNS propagation and Let's Encrypt validation take two to three minutes after the pods are ready. Deploys without TLS, and redeploys of an app that already has a certificate, are reachable as soon as the pods are ready.
+:::
+
+## After deployment
+
+From the app's page you can:
+
+- view **logs**, **pods** and **events** from inside your vCluster;
+- see **metrics**, **cost** and **AI advice** for the app;
+- change configuration and redeploy (every change goes through Git);
+- roll back to a previous version.
+
+## API
+
+The app endpoints (`POST/GET/PUT/DELETE /apps`, `GET /apps/{id}/deploy-status`, `/logs`, `/pods` and `/events`) are documented with request and response examples on the [kubeopera-api](../services/kubeopera-api.md) page.
+
+## Next steps
+
+- **[Deploy your first app](../tutorials/basic-operations.md)**: a step-by-step tutorial.
+- **[app-controller](../services/app-controller.md)**: how `KubeOperaApp` resources are reconciled.
+- **[App lifecycle](../services/app-lifecycle.mdx)**: the manifest schema in detail.

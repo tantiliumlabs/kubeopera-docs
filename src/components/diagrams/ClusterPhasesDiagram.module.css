@@ -1,0 +1,247 @@
+/* Cluster lifecycle diagram — same tokens as MLPipelineDiagram.module.css:
+   theme-aware (light + dark), min 12px text, accents tuned per theme. */
+
+.root {
+  --d-bg: #ffffff;
+  --d-surface: #ffffff;
+  --d-border: #e4dff0;
+  --d-text: #1a0a2e;
+  --d-muted: #5c4a70;
+  --d-brand: #be185d;
+  --d-arrow: #8a78a6;
+
+  background: var(--d-bg);
+  border: 1px solid var(--d-border);
+  border-radius: 14px;
+  padding: 22px;
+  margin: 24px 0;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--d-text);
+  container-type: inline-size;
+}
+
+html[data-theme='dark'] .root {
+  --d-bg: #0d0a1a;
+  --d-surface: #161226;
+  --d-border: #2e2645;
+  --d-text: #f3eefc;
+  --d-muted: #b7abd0;
+  --d-brand: #f472b6;
+  --d-arrow: #7d6f9e;
+}
+
+/* Tones */
+.start { --accent: #6d28d9; }
+.connect { --accent: #0e7490; }
+.create { --accent: #c2410c; }
+.shared { --accent: #be185d; }
+.success { --accent: #15803d; }
+.fail { --accent: #b91c1c; }
+html[data-theme='dark'] .start { --accent: #b69cff; }
+html[data-theme='dark'] .connect { --accent: #5ad1e6; }
+html[data-theme='dark'] .create { --accent: #fb923c; }
+html[data-theme='dark'] .shared { --accent: #f472b6; }
+html[data-theme='dark'] .success { --accent: #5ee08c; }
+html[data-theme='dark'] .fail { --accent: #f87171; }
+
+.header { margin-bottom: 18px; }
+.title {
+  font-family: 'Sora', 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--d-text);
+}
+.subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--d-muted);
+  margin: 0;
+}
+
+/* Vertical flow */
+.spine {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.spine > .node {
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Lanes */
+.lane {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--d-border));
+  background: color-mix(in srgb, var(--accent) 3%, var(--d-bg));
+  border-radius: 12px;
+  padding: 12px;
+}
+.laneConnect { --accent: #0e7490; }
+.laneCreate { --accent: #c2410c; }
+.laneShared { --accent: #be185d; }
+html[data-theme='dark'] .laneConnect { --accent: #5ad1e6; }
+html[data-theme='dark'] .laneCreate { --accent: #fb923c; }
+html[data-theme='dark'] .laneShared { --accent: #f472b6; }
+.laneName {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+/* The two first steps, side by side */
+.fork {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+/* Each branch: arrow in, its lane, arrow out to the shared steps. */
+.branch {
+  display: flex;
+  flex-direction: column;
+}
+.sharedFlow {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Phase card */
+.node {
+  appearance: none;
+  font: inherit;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: left;
+  color: var(--d-text);
+  background: color-mix(in srgb, var(--accent) 6%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--d-border));
+  border-top: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-height: 68px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.node:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.selected {
+  background: color-mix(in srgb, var(--accent) 16%, var(--d-surface));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.nodeLabel {
+  font-family: var(--ifm-font-family-monospace, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--d-text);
+}
+.nodeSub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}
+
+/* Connectors */
+.arrow {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  color: var(--d-arrow);
+}
+.arrowSvg {
+  width: 16px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.arrowLabel {
+  font-family: var(--ifm-font-family-monospace, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d-text);
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  /* beside the arrow, so the arrow itself stays centred */
+  position: absolute;
+  left: calc(50% + 16px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Failure callout: not a step in the flow, so it sits apart from it */
+.failNote {
+  --accent: #b91c1c;
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--d-border));
+  border-radius: 12px;
+}
+html[data-theme='dark'] .failNote { --accent: #f87171; }
+.failText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--d-muted);
+}
+.failText strong { color: var(--accent); }
+
+/* Detail panel */
+.info {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--d-brand) 6%, var(--d-surface));
+  border: 1px solid color-mix(in srgb, var(--d-brand) 25%, var(--d-border));
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 52px;
+  color: var(--d-text);
+}
+.infoEmpty { color: var(--d-muted); }
+.infoLabel { color: var(--accent); }
+
+/* Narrow: the two branches stay side by side (stacking them would read as one
+   sequence), just tighter; the failure callout stacks. */
+@container (max-width: 560px) {
+  .fork { gap: 10px; }
+  .fork .lane { padding: 6px; }
+  .fork .node { padding: 10px 8px; }
+  .fork .nodeLabel { font-size: 12.5px; }
+  .fork .nodeSub { font-size: 12px; }
+  .fork .laneName { font-size: 11px; }
+  .failNote {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spine > .node,
+  .sharedFlow {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .root { padding: 16px 12px; }
+}
