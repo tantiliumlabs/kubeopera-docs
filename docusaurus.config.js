@@ -1,8 +1,8 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 
 const config = {
-  title: 'Tantilium CloudRunner',
-  tagline: 'AI-Native Infrastructure Intelligence Platform',
+  title: 'CloudRunner',
+  tagline: 'An on-call engineer that never sleeps',
   favicon: 'img/favicon.ico',
   headTags: [
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/png', sizes: '32x32', href: '/img/favicon-32x32.png'}},
