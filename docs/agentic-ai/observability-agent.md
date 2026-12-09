@@ -1,13 +1,15 @@
 ---
-sidebar_position: 3
-description: "The first stage of the reactive pipeline: collecting and publishing telemetry snapshots for every cluster and tenant."
+sidebar_position: 5
+description: "An optional service that keeps a telemetry history for every cluster and tenant vCluster."
 ---
 
 # Observability Agent
 
 **Service:** `observability-agent-srv` · **Port:** 8092 · **Database schema:** `observability`
 
-The observability agent is the first stage of the [reactive pipeline](./pipeline.mdx). On every cycle it collects telemetry for each cluster and tenant, stores it as a **snapshot**, and publishes it to the `observability.telemetry` exchange for the analysis agent. Its history also powers the charts and the `/agents/observability` page.
+The observability agent is an optional service. On every cycle it collects telemetry for each cluster and tenant vCluster, stores it as a **snapshot**, and publishes it to the `observability.telemetry` exchange. Its history powers the `/agents/observability` page, and its health appears on the [AI Agents](../platform/ai-agents.md#ai-agents-status) page.
+
+It was the first stage of the earlier reactive pipeline. The [agent runtime](./agent-runtime.md) doesn't depend on it: agents read k8s-monitor and the other services directly. Nothing in TCR consumes `observability.telemetry` today; it remains for your own integrations.
 
 ## What it collects
 
@@ -28,7 +30,7 @@ For each target it gathers data from three services:
 | --- | --- |
 | **k8s-monitor** | Health score, node and pod counts, failures and crash loops, API server latency and network throughput. Tenant targets get a namespace-scoped view. |
 | **security-api** | Security posture score, for host clusters and for each tenant's workloads. |
-| **cicd-gateway** | Recent deployments (from `cicd.events`), so later stages can relate anomalies to changes. |
+| **cicd-gateway** | Recent deployments (from `cicd.events`), to relate changes in telemetry to deploys. |
 
 ## Telemetry snapshot
 

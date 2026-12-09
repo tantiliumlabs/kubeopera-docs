@@ -39,7 +39,7 @@ Tantilium CloudRunner's backend is a set of Go services. Each owns one domain, i
 | | [cluster-provisioner](./cluster-provisioner.md) | — | Provisions cloud clusters with Terraform. |
 | | [gitops-scaffolder](./gitops-scaffolder.md) | — | Generates GitOps environments for new clusters. |
 
-The reactive AI pipeline and agent runtime are documented in [AI Agents](../agentic-ai/overview.mdx): observability-agent-srv (8092), analysis-agent-srv (8093), action-agent-srv (8094), feedback-agent-srv (8095), recommendation-agent-srv (8096) and agent-runtime (8111).
+The AI services are documented in [AI Agents](../agentic-ai/overview.mdx): agent-runtime (8111) and the optional observability-agent-srv (8092).
 
 ### Service port reference
 
@@ -91,16 +91,12 @@ Services publish events to RabbitMQ topic exchanges, and any service can subscri
 
 | Exchange | Routing keys | Publisher | Consumers |
 | --- | --- | --- | --- |
-| `observability.telemetry` | `telemetry.{cluster}` | observability-agent-srv | analysis-agent-srv |
-| `analysis.decisions` | `decision.{type}` | analysis-agent-srv | action-agent-srv |
-| `analysis.insights` | `insight.{severity}` | analysis-agent-srv | recommendation-agent-srv, agent-runtime |
-| `action.outcomes` | `outcome.{status}` | action-agent-srv | feedback-agent-srv |
-| `feedback.signals` | `signal.{type}` | feedback-agent-srv | analysis-agent-srv |
-| `k8s.anomalies` | `anomaly.{source}.{severity}` | k8s-monitor, kubeopera-ai | anomaly-detector, incident-manager |
-| `k8s.selfheal` | `selfheal.{status}` | anomaly-detector | incident-manager |
+| `observability.telemetry` | `telemetry.{cluster}` | observability-agent-srv | — (for your own integrations) |
+| `k8s.anomalies` | `anomaly.{severity}` | k8s-monitor | anomaly-detector, incident-manager |
+| `k8s.selfheal` | `heal.{action}` | anomaly-detector | incident-manager |
 | `security.posture` | `posture.{severity}` | security-collector | incident-manager |
 | `cicd.events` | `cicd.{provider}.{event}` | cicd-gateway | observability-agent-srv, incident-manager |
-| `incidents.events` | `incident.{event}` | incident-manager | kubeopera-api (webhooks), agent-runtime |
+| `incidents.events` | `incident.{event}` | incident-manager | kubeopera-api (webhooks) |
 | `nodes.events` | `nodes.{event}` | nodes-manager | incident-manager, observability-agent-srv |
 
 Routing keys start with a fixed segment per exchange, and consumers bind with a pattern such as `anomaly.#`, so every publisher's messages reach every consumer of that exchange.

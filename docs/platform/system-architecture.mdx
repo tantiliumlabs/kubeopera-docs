@@ -6,7 +6,6 @@ hide_table_of_contents: true
 ---
 
 import OverallArchitectureDiagram from "@site/src/components/diagrams/OverallArchitectureDiagram";
-import EventFlowDiagram from "@site/src/components/diagrams/EventFlowDiagram";
 
 # Overall Perspective
 
@@ -66,22 +65,15 @@ When a developer opens an application's page:
 
 ## Following an event
 
-Events move through the platform on RabbitMQ topic exchanges. The main example is the **reactive AI pipeline**: it detects problems, acts, measures the result and adjusts its thresholds, without a person for actions approved in advance.
+Events move through the platform on RabbitMQ topic exchanges. The main example is an **automatic AI investigation**: a metric moves, an agent finds the cause, and a person approves any fix.
 
-<EventFlowDiagram />
+1. **k8s-monitor** samples every cluster every 60 seconds. When a metric's z-score against its recent baseline reaches 2.5, it publishes an anomaly to `k8s.anomalies`.
+2. **anomaly-detector** stores the anomaly and hands high and critical ones to **agent-runtime**. **incident-manager** opens or updates an incident from the same event.
+3. **agent-runtime** starts an SRE Orchestrator run. The agent investigates with read-only tools across k8s-monitor, incident-manager, cicd-gateway, nodes-manager and the other services.
+4. Any change the agent wants becomes an **approval** with a dry-run plan. Nothing changes until a person approves it on the Approvals page.
+5. anomaly-detector publishes the hand-off's outcome to `k8s.selfheal`, where incident-manager records it on the incident.
 
-1. **k8s-monitor** polls every registered cluster every 30 seconds and produces a `MetricPoint`.
-2. **observability-agent** stores a telemetry snapshot and publishes it to `observability.telemetry`.
-3. **analysis-agent** scores every metric against its adaptive threshold and publishes:
-   - **decisions** (`analysis.decisions`) for the action agent, and
-   - **insights** (`analysis.insights`) for the recommendation agent and agent runtime.
-4. **action-agent** executes auto-approved decisions against the Kubernetes API and reports each `ActionOutcome`.
-5. **feedback-agent** compares the next snapshot with the pre-action baseline and publishes a reinforcement or correction signal.
-6. **analysis-agent** consumes those signals and adjusts its thresholds.
-
-In parallel, **recommendation-agent** turns insights into prioritized recommendations, and **agent-runtime** automatically launches an SRE investigation when the risk score passes 70.
-
-See [Reactive AI Pipeline](../agentic-ai/pipeline.mdx) for details.
+See [From anomaly to approval](../agentic-ai/pipeline.mdx) for details.
 
 ## Desired state and delivery
 

@@ -18,14 +18,14 @@ Because every environment is managed with GitOps, configuration changes are comm
 3. Commit and push. Flux applies the change, and the service restarts with the new configuration.
 
 ```yaml
-# fluxcd/apps/analysis-agent-srv/overlays/production/config.yaml
+# fluxcd/apps/agent-runtime/overlays/production/config.yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: analysis-agent-srv-config
+  name: agent-runtime-config
 data:
-  ANOMALY_Z_THRESHOLD_HIGH: "2.8"
-  INSIGHT_PUBLISH_MIN_RISK_SCORE: "10"
+  AGENT_ANOMALY_MIN_SEVERITY: "critical"
+  AGENT_RUN_WORKERS: "8"
 ```
 
 :::tip
@@ -54,10 +54,6 @@ The dashboard (`kubeopera-frontend`) reads two kinds of variable:
 | `PREDICTIVE_SCALER_BASE_URL` | `http://predictive-scaler:8089` | predictive-scaler |
 | `INCIDENT_MANAGER_BASE_URL` | `http://incident-manager:8090` | incident-manager |
 | `OBSERVABILITY_AGENT_SRV_BASE_URL` | `http://observability-agent-srv:8092` | observability-agent |
-| `ANALYSIS_AGENT_SRV_BASE_URL` | `http://analysis-agent-srv:8093` | analysis-agent |
-| `ACTION_AGENT_SRV_BASE_URL` | `http://action-agent-srv:8094` | action-agent |
-| `FEEDBACK_AGENT_SRV_BASE_URL` | `http://feedback-agent-srv:8095` | feedback-agent |
-| `RECOMMENDATION_AGENT_SRV_BASE_URL` | `http://recommendation-agent-srv:8096` | recommendation-agent |
 | `AGENT_RUNTIME_BASE_URL` | `http://agent-runtime:8111` | agent-runtime |
 | `K8S_OPTIMIZER_BASE_URL` | `http://k8s-optimizer:8097` | k8s-optimizer |
 | `APP_INTERNAL_URL` | `http://localhost:3000` | The dashboard itself, for server-side calls between its own routes. |

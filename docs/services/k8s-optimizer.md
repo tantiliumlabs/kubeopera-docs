@@ -25,7 +25,6 @@ k8s-optimizer changes replica counts. Container requests are rightsized by [node
 - **Dry-run mode** (`DRY_RUN=true`, the default) records recommendations without changing anything.
 - **Hard bounds** (`MIN_REPLICAS`, `MAX_REPLICAS`) cap every change, whatever the model says.
 - **Confidence gating**: low-confidence predictions never produce recommendations.
-- Applied changes go through the [action agent](../agentic-ai/action-agent.md), so they respect PodDisruptionBudgets and are audited.
 
 ## REST API
 

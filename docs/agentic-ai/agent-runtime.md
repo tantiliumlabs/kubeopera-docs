@@ -1,257 +1,208 @@
 ---
-sidebar_position: 8
-description: "The reasoning engine: agent types, tools, streaming, auto-triggering and configuration."
+sidebar_position: 4
+description: "The agent runtime: agents, tools, durable runs, tenant scoping, the chat, the model gateway, spend caps, API and configuration."
 ---
-
-import { LoopDiagram, StepFlow } from "@site/src/components/diagrams/Pictorial";
 
 # Agent Runtime
 
 **Service:** `agent-runtime` · **Port:** 8111 · **Database schema:** `agents`
 
-agent-runtime is Tantilium CloudRunner's reasoning engine. It runs Claude agents that investigate clusters with live tools: they form a hypothesis, gather evidence, refine it, reach a conclusion, and recommend an action or, where permitted, take it. Every step is streamed and saved.
+agent-runtime runs every AI agent in Tantilium CloudRunner (TCR). It starts runs on request and for anomalies, executes them durably, gates every change behind a person's approval, routes model calls across providers, and meters every call against spend caps. The dashboard's AI pages, the chat sidebar and the AI spend console all read from it.
 
 ## How an agent works
 
-Agents follow the **ReAct** loop:
+Agents follow the **ReAct** loop: reason, call a tool, read the result, repeat.
 
-<LoopDiagram
-  nodes={[
-    { label: "Reason", sub: "think" },
-    { label: "Act", sub: "call a tool" },
-    { label: "Observe", sub: "read the result" },
-  ]}
-  back="repeat until it can answer"
-/>
+1. The agent receives a **goal** (the prompt) and its scope: a host cluster, or a tenant's vCluster.
+2. It **thinks** about what it needs. Its reasoning streams to the run view.
+3. It **calls tools**, several in parallel if it needs to.
+4. It reads the results and decides the next step, until it can answer or reaches its iteration limit.
+5. Its **final answer** is stored as the run's summary.
 
-1. The agent receives a **goal** (your prompt) and context (the cluster, and for automatic runs the triggering insight).
-2. It **thinks** about what it needs to know.
-3. It **calls a tool**, for example `get_cluster_health` or `get_incidents`.
-4. It reads the **result** and decides the next step.
-5. It repeats until it has an answer, or until it reaches its iteration limit.
-6. It writes its **findings**: a situation summary, root cause, and recommended actions.
+## Agents
 
-Agents with **interleaved thinking** reason between every tool call, which improves tool choice on complex investigations.
-
-## Agent types
-
-| Agent | Model | Tool scope | Max iterations | Interleaved thinking |
+| Agent (`agent_type`) | Model tier | Max iterations | Default autonomy | Tools |
 | --- | --- | --- | --- | --- |
-| `sre_orchestrator` | Claude Sonnet 4.6 | All tools | 20 | Yes |
-| `incident_responder` | Claude Sonnet 4.6 | Incidents, diagnostics, runbooks, write actions | 15 | Yes |
-| `node_ops` | Claude Sonnet 4.6 | Node management, diagnostics, drain | 15 | Yes |
-| `app_advisor` | Claude Sonnet 4.6 | App Advisor, diagnostics | 12 | No |
-| `load_test_analyst` | Claude Sonnet 4.6 | Performance, diagnostics | 10 | No |
-| `security_auditor` | Claude Haiku 4.5 | Security | 10 | No |
-| `cost_optimizer` | Claude Haiku 4.5 | Cost, scaling decisions | 10 | No |
+| `sre_orchestrator` | standard | 20 | propose | All |
+| `incident_responder` | standard | 15 | propose | Incidents, anomalies, cluster health, pod and node metrics, runbooks, post-incident reports, `drain_node_action`, `rollback_deployment` |
+| `node_ops` | standard | 15 | propose | Node pools and claims, scheduling decisions, spot market, consolidation, placement, health, incidents, anomalies, `drain_node_action` |
+| `app_advisor` | standard | 12 | observe | App profile, advice and live metrics, health, pod metrics, anomalies |
+| `load_test_analyst` | standard | 10 | observe | Load-test analysis, optimization status, health, pod and node metrics, forecasts, anomalies |
+| `security_auditor` | fast | 10 | observe | Security posture, clusters, anomalies, incidents |
+| `cost_optimizer` | fast | 10 | observe | Cost, optimization report, scaling forecasts, clusters, multi-cluster overview |
+
+Autonomy decides whether an agent can propose changes; see [Policy and approvals](./policy-and-approvals.md).
 
 ### What each agent focuses on
 
-- **SRE Orchestrator**: starts broad, correlates signals across every service, and reports: *Situation summary · Key findings · Root cause · Recommended actions · Monitoring checkpoints*.
-- **Incident Responder**: works an incident with the OODA loop (observe, orient, decide, act): assesses blast radius, finds the root cause, runs runbooks, and writes the post-incident review.
-- **NodeOps**: reviews node pools, placement, spot use, consolidation, rightsizing and autopilot actions; explains pending pods and blocked consolidation; proposes node pool and rightsizing changes as pull requests; drains nodes within PodDisruptionBudgets.
+- **SRE Orchestrator**: starts broad and correlates signals across services. It reports a situation summary, key findings, root cause analysis, recommended actions and monitoring checkpoints. Every automatic investigation uses it.
+- **Incident Responder**: works an incident with the OODA loop (observe, orient, decide, act). It assesses blast radius, finds the cause, proposes runbooks, and drafts the post-incident review.
+- **NodeOps**: reviews node pools, placement, spot use and consolidation, explains pending pods, and proposes drains within PodDisruptionBudgets.
 - **App Advisor**: reviews one application in its business context and gives prioritized advice.
-- **Load Test Analyst**: compares load-test results with the Optimizer's baseline and live metrics, finds saturation points, and produces a prioritized performance report.
+- **Load Test Analyst**: compares load-test results with baselines and live metrics, and finds saturation points.
 - **Security Auditor**: separates immediate threats from technical debt across vulnerabilities, RBAC, network policy and compliance.
-- **Cost Optimizer**: finds short-term and structural savings in rightsizing, idle capacity, scaling efficiency and multi-cluster placement; reviews pending scaling decisions and the savings report.
+- **Cost Optimizer**: finds short-term and structural savings in rightsizing, idle capacity and scaling.
 
 ## Tools
 
-Each agent has only the tools for its domain; the SRE Orchestrator has all of them. **Write tools** change a cluster or a record, so only agents and users with the matching permission can use them, and every call is audited.
+Downstream calls time out after 15 seconds. Services that need a JWT get a short-lived service token. **Tenant-safe** tools can be pinned to a tenant's vCluster: agent-runtime overwrites the scoping argument before the call.
 
-### Cluster and cost
+| Tool | Source | Effect | Tenant-safe |
+| --- | --- | --- | --- |
+| `get_cluster_health`, `get_node_metrics`, `get_cluster_cost`, `get_multi_cluster_overview` | k8s-monitor | read | No (host-wide) |
+| `get_pod_metrics`, `get_optimization_report` | k8s-monitor | read | Yes (`namespace`) |
+| `get_cluster_list` | kubeopera-api | read | No |
+| `get_anomaly_events`, `get_alert_rules` | anomaly-detector | read | Yes (`cluster_id`) |
+| `get_incidents` | incident-manager | read | Yes (`cluster_id`) |
+| `get_runbook_execution`, `generate_post_incident_report` | incident-manager | read | No |
+| `get_security_posture` | security-api | read | Yes (`cluster_id`) |
+| `get_pipeline_status` | cicd-gateway | read | Yes (`cluster_id`) |
+| `get_scaling_forecasts` | predictive-scaler | read | Yes (`cluster_id`) |
+| `get_scheduling_decisions` | nodes-manager | read | Yes (`cluster_id`) |
+| `get_node_pools`, `get_node_claims`, `get_spot_market`, `get_workload_placement`, `get_consolidation_plan` | nodes-manager | read | No |
+| `get_optimization_status`, `get_load_test_analysis` | kubeopera-ai | read | No |
+| `get_resource_optimizer_status`, `get_resource_optimizer_recommendations` | k8s-optimizer | read | No |
+| `get_app_profile`, `get_app_advice`, `get_app_live_metrics` | app-advisor-srv, with the caller's token | read | Tenant chat only |
+| `drain_node_action` ✎ | nodes-manager: cordon the node, then evict its pods | write | No (shared host) |
+| `rollback_deployment` ✎ | kubeopera-api: restart the Deployment's rollout | write | Yes (`namespace`) |
+| `execute_runbook` ✎ | incident-manager: run a runbook | write | No |
 
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_cluster_health` | k8s-monitor | — |
-| `get_cluster_cost` | k8s-monitor | — |
-| `get_optimization_report` | k8s-monitor | `namespace?`, `view?` |
-| `get_pod_metrics` | k8s-monitor | `namespace?` |
-| `get_node_metrics` | k8s-monitor | — |
-| `get_cluster_list` | kubeopera-api | — |
-| `get_multi_cluster_overview` | kubeopera-api, k8s-monitor | — |
+✎ = change tool, gated by [policy](./policy-and-approvals.md).
 
-### Security and pipelines
+:::note
+Despite its name, `rollback_deployment` restarts a rollout: pods are replaced with the same spec and images. It doesn't revert to an older revision.
+:::
 
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_security_posture` | security-api | `cluster_id?` |
-| `get_pipeline_status` | cicd-gateway | `cluster_id?`, `limit?` |
+External MCP servers listed in `MCP_SERVERS` add their **read-only** tools to platform runs.
 
-### Anomalies and scaling
+## Runs
 
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_anomaly_events` | anomaly-detector | `cluster_id?`, `severity?`, `limit?` |
-| `get_alert_rules` | anomaly-detector | `cluster_id?` |
-| `get_scaling_forecasts` | predictive-scaler | `cluster_id?`, `status?` |
-| `approve_scaling_decision` ✎ | predictive-scaler | `decision_id` |
-| `reject_scaling_decision` ✎ | predictive-scaler | `decision_id`, `reason?` |
+A run is one agent working on one goal. It has an agent type, a scope, a trigger (`manual` or `auto`), a prompt, a status, a summary, token counts, cost and the model that answered.
 
-### Incidents
+### Durable execution
 
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_incidents` | incident-manager | `cluster_id?`, `status?` |
-| `execute_runbook` ✎ | incident-manager | `incident_id`, `runbook_id` |
-| `get_runbook_execution` | incident-manager | `execution_id` |
-| `generate_post_incident_report` ✎ | incident-manager | `incident_id` |
+- Creating a run inserts the run and a job on the `agent_runs` queue in Postgres in **one transaction**, so a run is never lost between the two. The queue uses [River](https://riverqueue.com).
+- Each replica runs `AGENT_RUN_WORKERS` workers (default 4). An attempt is limited to `AGENT_RUN_TIMEOUT` (default 20 minutes), and a run gets at most 3 attempts.
+- If a replica dies, another one picks up its runs. On shutdown, running runs go back to `pending` and are retried.
+- Retried: provider unavailable, temporary errors, interruption by shutdown. Not retried: refusals, a missing AI credential, an exhausted spend cap, invalid requests, timeouts.
+- A reaper fails runs stuck in `pending` or `running` for longer than any run could take.
+- Status is `pending`, `running`, `completed` or `failed`. A failed run's summary starts with `failed:`.
 
-### Nodes
+### Streaming
 
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_node_pools` | nodes-manager | — |
-| `get_node_claims` | nodes-manager | `pool_name` |
-| `get_scheduling_decisions` | nodes-manager | `cluster_id?`, `limit?` |
-| `get_spot_market` | nodes-manager | `region?` |
-| `get_consolidation_plan` | nodes-manager | — |
-| `get_workload_placement` | nodes-manager | — |
-| `get_node_explanations` | nodes-manager | `cluster_id`, `pod?`, `node?` |
-| `get_autopilot_actions` | nodes-manager | `cluster_id?`, `limit?` |
-| `get_rightsizing_recommendations` | nodes-manager | `cluster_id?`, `namespace?` |
-| `get_savings_report` | nodes-manager | `cluster_id?`, `group_by?` |
-| `propose_node_change` ✎ | nodes-manager | `cluster_id`, `change` (opens a pull request) |
-
-### Actions
-
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `drain_node_action` ✎ | action-agent | `node_name` |
-| `rollback_deployment` ✎ | action-agent | `namespace`, `deployment_name`, `revision?` |
-| `approve_action` ✎ | action-agent | `action_id` |
-| `reject_action` ✎ | action-agent | `action_id`, `reason?` |
-
-### Reactive pipeline
-
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_agent_telemetry` | observability-agent | `cluster_id?`, `limit?` |
-| `get_analysis_results` | analysis-agent | `cluster_id?`, `limit?` |
-| `get_action_log` | action-agent | `cluster_id?`, `limit?` |
-| `get_feedback_outcomes` | feedback-agent | `cluster_id?`, `limit?` |
-| `get_recommendations` | recommendation-agent | `cluster_id?`, `limit?` |
-
-### Optimizer
-
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_optimization_status` | kubeopera-ai | — |
-| `get_load_test_analysis` | kubeopera-ai | `results_path?` |
-
-### App Advisor
-
-| Tool | Source | Parameters |
-| --- | --- | --- |
-| `get_app_profile` | app-advisor-srv | `app_id` |
-| `get_app_advice` | app-advisor-srv | `app_id`, `status?`, `limit?` |
-| `get_app_live_metrics` | app-advisor-srv | `app_id` |
-
-✎ = write tool.
-
-## Running agents
-
-### Start a run
-
-<StepFlow
-  title="How a run streams"
-  sections={[
-    {
-      heading: "Starting a run",
-      trigger: "POST /api/v1/runs",
-      steps: [
-        { title: "Create the AgentRun", tags: ["status: pending"] },
-        { title: <>Start <code>executeRun()</code> in the background</> },
-        { title: <>Return the <code>run_id</code> to the caller</> },
-      ],
-    },
-    {
-      heading: "executeRun()",
-      steps: [
-        { title: <><code>RunManager.NewSink(runID)</code></>, detail: "Opens the run's event sink." },
-        {
-          title: <><code>StreamingRunner.Execute(ctx, run, sink)</code></>,
-          detail: "For each turn, and each event in it:",
-          tags: ["thinking", "text", "tool_call", "tool_result"],
-          items: [
-            <><code>instrumentedTool</code> records each tool call in <code>agents.tool_calls</code></>,
-            <>the sink passes every event to <code>RunManager.Broadcast()</code>, which sends it to every subscriber</>,
-          ],
-        },
-        { title: "Finish the run", detail: "The AgentRun's status becomes:", tags: ["completed", "failed"], tagSep: "or" },
-      ],
-    },
-    {
-      heading: "Watching a run",
-      trigger: "GET /api/v1/runs/{id}/stream",
-      steps: [
-        { title: "Replay the stored events, then subscribe to live ones" },
-        { title: <>Write each event as <code>{'data: {json}\\n\\n'}</code></>, detail: <>Until the stream sends <code>done</code> or <code>error</code>.</> },
-      ],
-    },
-  ]}
-/>
-
-The response includes the `run_id` and a `stream_url`. The run executes in the background and does not depend on the browser.
-
-### Watch it live
-
-```bash
-curl -N /api/v1/runs/{run_id}/stream
-```
-
-The stream delivers `thinking`, `tool_call`, `tool_result`, `text`, `done` and `error` events (see [AI Agents UI](../platform/ai-agents.md#how-streaming-works) for the format). Any number of clients can watch the same run without affecting it, and reconnecting clients receive the events they missed.
+`GET /api/v1/runs/{id}/stream` is a Server-Sent Events stream of `thinking`, `text`, `tool_call`, `tool_result`, `tool_error` and `retry` events, ending with `done` or `error`. Clients that connect late receive the stored events first, and any number of clients can watch one run. Browsers pass the token as `?token=`, because EventSource can't set headers.
 
 ### Automatic runs
 
-When the analysis agent publishes an insight with a risk score above the auto-trigger threshold (70 by default), agent-runtime starts an SRE Orchestrator run with `trigger: "auto"`:
+anomaly-detector posts high and critical anomalies to `POST /internal/v1/anomalies`. agent-runtime starts an `sre_orchestrator` run with `trigger: auto`, one per cluster or vCluster at a time. See [From anomaly to approval](./pipeline.mdx).
 
-```text
-Cluster {clusterID} has elevated risk score {score}/100.
-Key anomalies: {N} detected. Summary: {summary}.
-Investigate and recommend remediation.
-```
+## Tenant scoping
 
-Only one automatic run per cluster runs at a time.
+A run with a `target_namespace` (a tenant vCluster's host namespace) is a **tenant run**.
 
-## AI credentials
+- A tenant user can only start runs on their own Ready vClusters. agent-runtime checks this with auth-service and kubeopera-api, using the user's token.
+- A tenant run gets only the tenant-safe tools. Its namespace is written into every call, and a tool that can't be scoped fails closed.
+- Runs, tool calls and approvals are filtered by the caller's tenant. Another tenant's run returns `404`.
+- A tenant run's model calls use the tenant's AI credential and count against the tenant's cap.
 
-Each run uses the AI credential of the tenant it runs for: the tenant's own provider key if configured, otherwise the platform key within the tenant's quota. agent-runtime looks it up from auth-service for every run, and usage is attributed to the tenant.
+## Chat
+
+`POST /api/v1/chat` answers questions in the dashboard's chat sidebar. It streams newline-delimited JSON events (`text`, `tool_start`, `tool_end`, then `done` or `error`). It uses the standard tier, at most 8 model turns per answer, and **never** has change tools. Staff get the read-only catalogue; tenant users get the three app tools, called with their own token.
+
+## MCP server
+
+`/mcp` serves the read-only tool catalogue over the Model Context Protocol (streamable HTTP), for staff and their own assistants. Change tools are not served, because there is no run to bind an approval to. Each tool carries `tantilium/effect` and `tantilium/scope` metadata.
+
+## Models
+
+Every model call goes through agent-runtime's **model gateway**.
+
+| Tier | Default model | Override |
+| --- | --- | --- |
+| fast | `anthropic/claude-haiku-5-5` | `LLM_TIER_FAST` |
+| standard | `anthropic/claude-sonnet-5-5` | `LLM_TIER_STANDARD` |
+| deep | `anthropic/claude-opus-5-5` | `LLM_TIER_DEEP` |
+
+- An override is a comma-separated list of `provider/model` references. Providers are `anthropic`, `openai`, and `local` for any OpenAI-compatible server.
+- The gateway tries a tier's models in order. It moves to the next only for a retryable error, before anything has streamed. Models without tool support are skipped for requests that use tools.
+- Extended thinking and prompt caching are on for agent runs.
+- **AI credentials:** for Anthropic, each run uses its tenant's own key if one is configured, or else the platform key within the tenant's quota. agent-runtime asks auth-service for it on every run.
+
+## Metering and spend caps
+
+- Every model call writes one row to `agents.llm_usage`: provider, model, input and output tokens, cache reads and writes, cost, and who it was for (tenant, run, agent).
+- Cost comes from a built-in price table. Override it with `LLM_PRICES`.
+- Before each call, the gateway checks the month-to-date spend against the **monthly cap** of the tenant, or of the platform for staff and platform runs. Over the cap, the call fails and isn't retried. If the usage store can't be read, calls are allowed.
+- Staff set caps in the AI Spend console (`/api/v1/usage/limits`). A tenant's cap comes from its own setting, then the default-tenant setting, then `AGENT_MONTHLY_BUDGET_USD`. The platform cap comes from its setting, then `AGENT_PLATFORM_MONTHLY_BUDGET_USD`. `0` means no cap.
+- Other services that call models (rca-engine, incident-manager, kubeopera-ai, app-advisor-srv, the support chat) meter through `POST /internal/v1/usage` and check caps with `POST /internal/v1/budget/check`, which answers `402` when a cap is used up. All AI spend is in one table under the same caps.
+
+## Tracing
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, agent-runtime exports OpenTelemetry spans: one per run attempt (agent, run, tenant, trigger, attempt), one per model call (GenAI semantic conventions), and one per tool call (tool and effect).
 
 ## REST API
 
+User endpoints need an auth-service JWT.
+
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/api/v1/runs` | Create and start a run. |
-| `GET` | `/api/v1/runs` | List runs (`?agent_type=&status=&cluster_id=`). |
-| `GET` | `/api/v1/runs/{id}` | Run detail and findings. |
+| `POST` | `/api/v1/runs` | Create a run: `agent_type`, `prompt`, and `cluster_id` or, for tenants, `target_namespace`. |
+| `GET` | `/api/v1/runs` | The newest 50 runs, filtered by `?agent_type=&status=&cluster_id=&trigger=`. |
+| `GET` | `/api/v1/runs/{id}` | One run, with its summary, tokens and cost. |
 | `GET` | `/api/v1/runs/{id}/stream` | Server-Sent Events stream. |
-| `GET` | `/api/v1/runs/{id}/tool-calls` | Stored tool-call history. |
-| `POST` | `/api/v1/runs/{id}/cancel` | Stop a running agent. |
+| `GET` | `/api/v1/runs/{id}/tool-calls` | Stored tool calls. |
+| `POST` | `/api/v1/chat` | Chat answer, streamed as NDJSON. |
+| `GET` | `/api/v1/approvals`, `/api/v1/approvals/{id}` | Approvals; see [Policy and approvals](./policy-and-approvals.md#api). |
+| `POST` | `/api/v1/approvals/{id}/approve`, `/reject` | Decide an approval. |
+| `GET` | `/api/v1/usage` | Spend by tenant, agent, model and day (`?from=&to=&group_by=&tenant_id=`). |
+| `GET` | `/api/v1/usage/limits` | Monthly caps (staff). |
+| `PUT` · `DELETE` | `/api/v1/usage/limits/{scope}` | Set or clear a cap (staff). `scope` is a tenant ID, the default tenant or the platform. |
+| `GET·POST` | `/mcp` | Read-only tools over MCP (staff). |
 | `GET` | `/healthz` | Health check. |
+| `GET` | `/metrics` | Prometheus metrics. |
+
+Internal endpoints take `X-Internal-Key`:
+
+| Method | Path | Key | Description |
+| --- | --- | --- | --- |
+| `POST` | `/internal/v1/anomalies` | `AGENT_RUNTIME_INTERNAL_KEY` | Start an automatic run for an anomaly. |
+| `POST` | `/internal/v1/usage` | `AI_USAGE_INTERNAL_KEY` | Record another service's model usage. |
+| `POST` | `/internal/v1/budget/check` | `AI_USAGE_INTERNAL_KEY` | Check a cap before a model call. |
+
+## Data model
+
+| Table | Holds |
+| --- | --- |
+| `agents.runs` | Runs: agent, scope, tenant, trigger, prompt, status, summary, tokens, cost, model, attempts, times. |
+| `agents.tool_calls` | Every tool call, with its input after tenant scoping, output and duration. |
+| `agents.approvals` | Proposed changes and their decisions. |
+| `agents.llm_usage` | One row per model call. |
+| `agents.spend_limits` | Monthly caps by scope. |
+| River tables | The durable run queue. |
 
 ## Configuration
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `PORT` | `8111` | HTTP port. |
-| `DATABASE_URL` | — | PostgreSQL connection. |
-| `RABBITMQ_URL` | — | Enables automatic runs from analysis insights. |
-| `AUTO_TRIGGER_RISK_SCORE` | `70` | Risk score above which an SRE investigation starts automatically. |
-| `AUTH_SERVICE_BASE_URL` | — | auth-service, for AI credential resolution. |
-| `AI_CREDENTIAL_INTERNAL_API_KEY` | — | Authenticates credential resolution calls. |
-| `K8S_MONITOR_BASE_URL` | `http://k8s-monitor:8085` | |
-| `SECURITY_API_BASE_URL` | `http://security-api:8086` | |
-| `CICD_GATEWAY_BASE_URL` | `http://cicd-gateway:8087` | |
-| `KUBEOPERA_API_BASE_URL` | `http://kubeopera-api:8090` | |
-| `ANOMALY_DETECTOR_BASE_URL` | `http://anomaly-detector:8088` | |
-| `PREDICTIVE_SCALER_BASE_URL` | `http://predictive-scaler:8089` | |
-| `INCIDENT_MANAGER_BASE_URL` | `http://incident-manager:8090` | |
-| `NODES_MANAGER_BASE_URL` | `http://nodes-manager:8115` | |
-| `OBSERVABILITY_AGENT_SRV_BASE_URL` | `http://observability-agent-srv:8092` | |
-| `ANALYSIS_AGENT_SRV_BASE_URL` | `http://analysis-agent-srv:8093` | |
-| `ACTION_AGENT_SRV_BASE_URL` | `http://action-agent-srv:8094` | |
-| `FEEDBACK_AGENT_SRV_BASE_URL` | `http://feedback-agent-srv:8095` | |
-| `RECOMMENDATION_AGENT_SRV_BASE_URL` | `http://recommendation-agent-srv:8096` | |
-| `KUBEOPERA_AI_BASE_URL` | `http://kubeopera-ai:8113` | |
-| `APP_ADVISOR_BASE_URL` | `http://app-advisor-srv:8105` | |
+| `DATABASE_URL` | — | PostgreSQL: runs, approvals, usage and the run queue. |
+| `AUTH_JWKS_URL` | — | Validates user tokens. |
+| `AUTH_JWT_ACCESS_SECRET` | — | Mints short-lived service tokens for downstream calls. |
+| `AUTH_SERVICE_BASE_URL`, `AI_CREDENTIAL_INTERNAL_API_KEY` | — | AI credential and quota lookups. |
+| `KUBEOPERA_API_BASE_URL`, `KUBEOPERA_INTERNAL_API_KEY` | — | Clusters, namespace owners and rollout restarts. Without the key, anomalies in tenant namespaces don't start runs. |
+| `AGENT_RUNTIME_INTERNAL_KEY` | — | Turns on `/internal/v1/anomalies`; must match anomaly-detector's. |
+| `AI_USAGE_INTERNAL_KEY` | — | Turns on `/internal/v1/usage` and `/internal/v1/budget/check`. |
+| `AGENT_ANOMALY_MIN_SEVERITY` | `high` | Lowest anomaly severity that starts an automatic run. |
+| `AGENT_POLICY_FILE` | built-in | Policy document. |
+| `AGENT_RUN_WORKERS` | `4` | Run workers per replica. |
+| `AGENT_RUN_TIMEOUT` | `20m` | Time limit per attempt. |
+| `AGENT_MONTHLY_BUDGET_USD` | `0` | Tenant cap when none is set in the console. `0` = no cap. |
+| `AGENT_PLATFORM_MONTHLY_BUDGET_USD` | `0` | Platform cap when none is set in the console. |
+| `LLM_TIER_FAST`, `LLM_TIER_STANDARD`, `LLM_TIER_DEEP` | see [Models](#models) | Models per tier. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | — | Anthropic provider. |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | — | OpenAI provider. |
+| `LLM_LOCAL_BASE_URL`, `LLM_LOCAL_API_KEY` | — | OpenAI-compatible local provider. |
+| `LLM_PRICES` | built-in | Price overrides. |
+| `MCP_SERVERS` | — | External MCP servers, as `name=url,…`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OpenTelemetry traces. |
+| `K8S_MONITOR_BASE_URL`, `ANOMALY_DETECTOR_BASE_URL`, `INCIDENT_MANAGER_BASE_URL`, `SECURITY_API_BASE_URL`, `CICD_GATEWAY_BASE_URL`, `PREDICTIVE_SCALER_BASE_URL`, `NODES_MANAGER_BASE_URL`, `KUBEOPERA_AI_BASE_URL`, `K8S_OPTIMIZER_BASE_URL`, `APP_ADVISOR_BASE_URL` | localhost | Tool endpoints. |

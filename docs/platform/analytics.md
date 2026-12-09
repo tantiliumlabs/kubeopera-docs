@@ -61,10 +61,10 @@ When a forecast shows a workload needs more or less capacity, the predictive sca
 
 **Approve** applies the recommendation: if the workload has a HorizontalPodAutoscaler, Tantilium CloudRunner (TCR) raises its minimum replicas so the HPA and the forecast work together; otherwise it scales the Deployment directly. **Reject** records the rejection and leaves the cluster unchanged. Both actions are recorded with the user who took them.
 
-The **Cost Optimizer** agent can approve or reject pending decisions when your role and policy allow it. Each such action appears in the agent run's history.
+The **Cost Optimizer** agent can review pending decisions with the `get_scaling_forecasts` tool and recommend which to approve. Only a person approves or rejects them.
 
 ## Next steps
 
 - **[Predictive scaler](../services/predictive-scaler.md)**: configuration and API.
 - **[Anomaly detector](../services/anomaly-detector.md)**: alert rules and self-healing.
-- **[Reactive AI Pipeline](../agentic-ai/pipeline.mdx)**: how anomalies feed automatic remediation.
+- **[From anomaly to approval](../agentic-ai/pipeline.mdx)**: how anomalies start automatic investigations.

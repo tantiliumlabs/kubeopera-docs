@@ -17,7 +17,6 @@ The dashboard's **Monitoring** section has a page for each kind of question.
 | **Security** | Where are we exposed? Posture score, findings and vulnerabilities. | security-api. |
 | **Optimizer** | What's over- or under-provisioned? Right-sizing suggestions per workload. | k8s-monitor. |
 | **AI Optimizer** | What does continuous AI analysis recommend? Health assessment and optimization reports. | [kubeopera-ai](../services/kubeopera-ai.md). |
-| **Actions** | What has automation done? Every automated remediation, its reason and its measured outcome. | action-agent and feedback-agent. |
 
 ## Choosing between similar pages
 

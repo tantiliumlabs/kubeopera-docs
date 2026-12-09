@@ -1,133 +1,113 @@
 ---
 sidebar_position: 2
-description: "How Tantilium CloudRunner detects problems, acts on them, measures the result and tunes itself: step by step."
+description: "What happens between a metric moving on a cluster and a person approving a fix: detection, hand-off, the automatic investigation and its approvals."
 ---
 
-import EventFlowDiagram from '@site/src/components/diagrams/EventFlowDiagram';
+# From Anomaly to Approval
 
-# Reactive AI Pipeline
+When a cluster metric moves sharply, Tantilium CloudRunner (TCR) investigates automatically. An agent finds the likely cause and recommends what to do. Any change it proposes waits for a person. Nothing is changed on the cluster automatically.
 
-The reactive pipeline is Tantilium CloudRunner's automatic first response. Every 30 seconds it evaluates every cluster, decides whether anything is wrong, applies the fixes it is permitted to apply, checks whether each fix worked, and adjusts its detection thresholds from the result.
+## The path
 
-Actions approved in advance run without a person. Every step is recorded with its reason.
+| Step | Service | What happens |
+| --- | --- | --- |
+| 1. Sample | [k8s-monitor](../services/k8s-monitor.md) | Every 60 seconds it records each cluster's health score, CPU %, memory %, failed pods, crash loops and API server latency. |
+| 2. Detect | k8s-monitor | It compares the newest sample with the previous 60. A metric with a z-score of 2.5 or more is an anomaly. |
+| 3. Publish | k8s-monitor | The anomaly goes to the `k8s.anomalies` topic exchange with routing key `anomaly.{severity}`. |
+| 4. Record | [anomaly-detector](../services/anomaly-detector.md) | It stores the anomaly and suggests an action, as a hint only. |
+| 5. Hand off | anomaly-detector | It sends the anomaly to agent-runtime and records the outcome as a remediation log. |
+| 6. Investigate | [agent-runtime](./agent-runtime.md) | For high and critical anomalies it starts an SRE Orchestrator run with `trigger: auto`. |
+| 7. Propose | agent-runtime | Each change the agent wants becomes an [approval](./policy-and-approvals.md) with a dry-run plan. |
+| 8. Decide | A person | Reviews the approval on the Approvals page and approves or rejects it. |
 
-## The loop
+[incident-manager](../services/incident-manager.md) also consumes `k8s.anomalies`, and opens or updates incidents from the same events.
 
-<EventFlowDiagram />
+## Detection
 
-Select a service in the diagram to see its role.
+For each metric, k8s-monitor computes:
 
-| Step | Service | Consumes | Produces |
-| --- | --- | --- | --- |
-| 1. Collect | k8s-monitor | Cluster APIs | `MetricPoint` every 30s |
-| 2. Record | [observability-agent](./observability-agent.md) | `MetricPoint` | `TelemetrySnapshot` → `observability.telemetry` |
-| 3. Detect & decide | [analysis-agent](./analysis-agent.md) | `observability.telemetry`, `feedback.signals` | Decisions → `analysis.decisions`; insights → `analysis.insights` |
-| 4. Act | [action-agent](./action-agent.md) | `analysis.decisions` | `ActionOutcome` → `action.outcomes` |
-| 5. Measure | [feedback-agent](./feedback-agent.md) | `action.outcomes`, next snapshot | `FeedbackSignal` → `feedback.signals` |
-| 6. Learn | [analysis-agent](./analysis-agent.md) | `feedback.signals` | Adjusted thresholds |
-| ↳ Advise | [recommendation-agent](./recommendation-agent.md) | `analysis.insights` | Recommendations |
-| ↳ Investigate | [agent-runtime](./agent-runtime.md) | `analysis.insights` | An SRE investigation when risk > 70 |
+```text
+z = (current − mean) / standard deviation      over the previous 60 samples
+```
+
+| \|z\| | Severity |
+| --- | --- |
+| 4.0 or more | `critical` |
+| 3.0 or more | `high` |
+| 2.5 or more | `medium` |
+
+Detection starts once at least 10 samples exist. A metric that hasn't varied is skipped. The window, threshold and interval are configurable; see [k8s-monitor configuration](../services/k8s-monitor.md#configuration).
+
+## Hand-off
+
+anomaly-detector consumes the queue `anomaly-detector.events`, bound to `k8s.anomalies` with `anomaly.#`. For each anomaly it:
+
+1. Stores it in `anomaly.anomaly_events`.
+2. Picks a **suggested action**. The agent receives it as a hint and doesn't have to follow it:
+
+   | Anomaly | Hint |
+   | --- | --- |
+   | `crash_loop_count`, high or critical | `restart_pod` |
+   | `memory_usage_pct`, critical | `cordon_node` |
+   | `cpu_usage_pct`, high | `scale_deployment` |
+   | Anything else | `notify` |
+
+3. Writes a `pending` remediation log, then calls `POST /internal/v1/anomalies` on agent-runtime.
+4. Updates the log to `handed_off` (with the run ID), `skipped` (with the reason, such as a severity below the minimum or a run already active), or `failed`.
+5. Publishes the log to `k8s.selfheal` with routing key `heal.{action}`.
+
+A failed hand-off is recorded, not redelivered. Staff can retry it with `POST /api/v1/remediations/{id}/retry`.
+
+## Starting the investigation
+
+agent-runtime decides whether to start a run:
+
+1. **Severity.** Below `AGENT_ANOMALY_MIN_SEVERITY` (default `high`), the anomaly is ignored.
+2. **Owner.** If the anomaly names a namespace, agent-runtime asks kubeopera-api which tenant's vCluster lives there. A tenant anomaly becomes a **tenant run**, scoped to that vCluster and charged to that tenant. If a namespace looks like a tenant's but its owner can't be found, no run starts: it must not run with platform scope or spend from the wrong budget.
+3. **One at a time.** Only one automatic run per cluster or vCluster can be active. Later anomalies are skipped until it finishes.
+4. **Run.** It creates an `sre_orchestrator` run with `trigger: auto` and this prompt:
+
+```text
+Automatic investigation of a {severity} anomaly.
+Metric {metric} on {resource} in namespace {ns}: value {value} against a baseline of {baseline} (z-score {z}).
+Detector message: {message}
+The detector suggests {action}; treat that only as a hint.
+Find the cause with read-only tools first. If a change would help, propose it: it will wait for a person to approve. Finish with the cause, the evidence, and what you recommend.
+```
+
+The dashboard reads the anomaly back from the first two lines, so integrations that start automatic runs should keep this format.
+
+## The investigation
+
+The run is queued in Postgres and executed by an agent-runtime worker; see [Runs](./agent-runtime.md#runs). The agent:
+
+1. Checks cluster health, pod and node metrics, recent anomalies, incidents, pipelines and forecasts with read-only tools.
+2. Forms a cause from the evidence.
+3. Proposes any change through a change tool, such as `rollback_deployment` (a rollout restart) or `drain_node_action`. The [policy gate](./policy-and-approvals.md) turns the call into an approval and tells the agent it has **not** been executed.
+4. Finishes with Root Cause Analysis, Recommended Actions and Monitoring Checkpoints. This final answer is stored as the run's **summary**.
+
+## Where to see it
+
+| Screen | Shows |
+| --- | --- |
+| [Analysis](../platform/ai-agents.md#analysis) | Every automatic investigation, with the anomaly that started it and its status. |
+| [Recommendations](../platform/ai-agents.md#recommendations) | What finished investigations concluded, and how many proposed changes are waiting. |
+| [Approvals](../platform/ai-agents.md#approvals) | Each proposed change, with its payload and dry-run plan, to approve or reject. |
+| [Run detail](../platform/ai-agents.md#run-detail) | The agent's reasoning, tool calls and answer, live or afterwards. |
 
 ## Example
 
-Suppose `payments-api` starts crash-looping after a bad config change.
+Pods of `payments-api` start crash-looping: a slow memory leak gets them killed for running out of memory.
 
-1. **Collect.** On the next cycle, k8s-monitor reports `CrashLoopCount: 3` for the cluster.
-2. **Detect.** The analysis agent compares 3 with its rolling baseline (normally 0). The Z-score is far above the critical threshold, so it records a critical anomaly and a **restart** decision. Restart decisions for crash-looping pods are auto-approved.
-3. **Act.** The action agent deletes the failing pod; its Deployment recreates it. It publishes an `ActionOutcome` with status `success`.
-4. **Measure.** The feedback agent waits for the next snapshot. `CrashLoopCount` is still 3: the restart did not help, because the config is wrong. It publishes a **correction**.
-5. **Learn.** The analysis agent raises that cluster's crash-loop threshold slightly, so it stops restarting pods for this kind of failure.
-6. **Escalate.** Meanwhile the insight's risk score passed 70, so agent-runtime launched an **SRE Orchestrator** run. It reads the pod logs, sees the config error, links it to the deploy two minutes earlier from `cicd.events`, and recommends rolling back.
-
-The dashboard shows each step: the anomaly in [Analytics](../platform/analytics.md), the action on `/agents/actions`, the feedback on `/agents/feedback`, and the investigation in [Agent Runs](../platform/ai-agents.md).
-
-## Adaptive thresholds
-
-A spiky batch cluster and a steady web cluster need different definitions of abnormal. The analysis agent keeps a threshold **per cluster, per metric**, and tunes it from feedback:
-
-| Signal | Meaning | Threshold change |
-| --- | --- | --- |
-| `reinforcement` | The action improved the affected metric. | `−0.05`: detect sooner |
-| `correction` | The action failed, or did not improve the metric. | `+0.10`: detect later |
-
-Thresholds stay between **1.5** and **5.0**. Corrections move thresholds twice as fast as reinforcements, so the pipeline backs off quickly when its actions do not help, and becomes more sensitive gradually when they do.
-
-## Settings
-
-| Setting | Where | Effect |
-| --- | --- | --- |
-| Which decisions run automatically | [analysis-agent decision rules](./analysis-agent.md#decisions) | What runs without approval. |
-| Approve or reject pending actions | `/agents/actions`, or the [action API](./action-agent.md#approving-actions) | Human approval for risky actions. |
-| Starting thresholds and window size | [analysis-agent configuration](./analysis-agent.md#configuration) | Initial sensitivity. |
-| Scale-up verification | [action-agent configuration](./action-agent.md#configuration) | How long to wait and how much health may drop before reverting. |
-| Auto-investigation threshold | [agent-runtime configuration](./agent-runtime.md) | The risk score that launches an SRE investigation. |
-
-## Message schemas
-
-### Telemetry
-
-```go
-type TelemetryPublishMessage struct {
-    SnapshotID string
-    ClusterID  string
-    Timestamp  time.Time
-    Snapshot   TelemetrySnapshot
-}
-
-type TelemetrySnapshot struct {
-    ClusterID            string
-    Source               string  // "k8s-monitor" | "security-api" | "cicd-gateway"
-    HealthScore          float64
-    CPUUsagePct          float64
-    MemoryUsagePct       float64
-    ReadyNodeCount       int
-    NodeCount            int
-    PodCount             int
-    FailedPodCount       int
-    CrashLoopCount       int
-    APIServerLatencyMs   float64
-    NetworkRxBytesPS     float64
-    NetworkTxBytesPS     float64
-    SecurityPostureScore float64
-}
-```
-
-`ClusterID` identifies what was measured: a host cluster, or a tenant's vCluster. See [observability-agent](./observability-agent.md#what-it-collects).
-
-### Decisions
-
-| Type | Action taken by action-agent |
-| --- | --- |
-| `scale` | Scale the target Deployment's replicas. |
-| `restart` | Delete the target Pod so its controller recreates it. |
-| `cordon` | Mark the target Node unschedulable. |
-| `notify` | Record and notify only; no Kubernetes change. |
-
-## Related: anomaly-detector alert rules
-
-The [anomaly detector](../services/anomaly-detector.md) is a second, rule-based remediation path. It consumes anomaly events from `k8s.anomalies` (published by k8s-monitor and the Optimizer) and evaluates user-defined **alert rules**. Use it for an explicit, named rule on a specific workload:
-
-```bash
-POST /api/anomalies/api/v1/alert-rules
-Content-Type: application/json
-
-{
-  "cluster_id": "prod-us-east",
-  "name": "High CPU on API pods",
-  "metric": "cpu_usage_pct",
-  "condition": "z_score_gt",
-  "threshold": 2.5,
-  "severity": "high",
-  "action": "scale_up",
-  "enabled": true,
-  "auto_approve": false
-}
-```
-
-With `auto_approve: true` the action runs automatically; with `false` the anomaly is recorded and shown for a person to act on.
+1. **Detect.** On the next sample, `crash_loop_count` jumps from 0 to 3. Its z-score is far above 4, so k8s-monitor publishes a critical anomaly.
+2. **Hand off.** anomaly-detector stores it, suggests `restart_pod` and hands it to agent-runtime. The log becomes `handed_off`.
+3. **Investigate.** The agent reads pod metrics and recent incidents. It sees memory climbing steadily on every replica until each is killed, and no deploy in the last day.
+4. **Propose.** As a stopgap it calls `rollback_deployment`, which restarts the Deployment's rollout. The policy gate stores an approval and runs a dry run that shows which pods would be replaced.
+5. **Recommend.** Its answer gives the cause (a leak, not a bad release), the evidence, the restart as an immediate step, and a raised memory limit plus a fix in the service as the lasting ones.
+6. **Decide.** The Recommendations page shows the conclusion and "1 proposed change is waiting for approval". An engineer reviews it on Approvals and approves it. agent-runtime executes exactly the reviewed payload and records the result.
 
 ## Next steps
 
-- **[analysis-agent](./analysis-agent.md)**: detection, risk scoring and decision rules.
-- **[action-agent](./action-agent.md)**: every action, its safety checks and approvals.
-- **[feedback-agent](./feedback-agent.md)**: how outcomes are measured.
+- **[Policy and approvals](./policy-and-approvals.md)**: rules, autonomy and an approval's lifecycle.
+- **[Agent runtime](./agent-runtime.md)**: agents, tools, models and configuration.
+- **[anomaly-detector](../services/anomaly-detector.md)**: remediation logs and its API.

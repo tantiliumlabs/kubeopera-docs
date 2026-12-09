@@ -25,7 +25,7 @@ TCR runs on AWS, Azure, Google Cloud, Oracle Cloud and your own infrastructure. 
 - **Application delivery.** Describe an application (image or repository, ports, resources, scaling). TCR generates the Kubernetes manifests and deploys them through GitOps.
 - **Observability.** Health scores, metrics, logs, traces, SLOs and application performance, correlated per workload.
 - **Automatic remediation.** An AI pipeline detects anomalies, applies safe fixes, measures whether they worked, and adjusts its thresholds.
-- **AI investigation.** Reasoning agents inspect your cluster with live tools and return a ranked root cause and a fix. They start on request or when risk rises.
+- **AI investigation.** Reasoning agents inspect your cluster with live tools and return a ranked root cause and a fix. They start on request or when a high or critical anomaly is detected, and any change they propose waits for your approval.
 - **Cost and capacity.** Cost forecasting, rightsizing, predictive scaling and automatic node management.
 - **Security.** Continuous scanning and compliance scoring.
 - **Automation.** A REST API and webhooks for scripts and CI pipelines.
@@ -84,7 +84,7 @@ To stand up your own environment, follow the [Installation tutorial](./tutorials
 | [Overview](./concepts/overview.mdx) | Understand the ideas and architecture behind TCR. |
 | [Platform](./platform/overview.md) | Learn the dashboard, feature by feature. |
 | [Core Services](./services/overview.md) | Understand, configure and operate each backend service. |
-| [AI Agents](./agentic-ai/overview.mdx) | Learn how the reactive pipeline and reasoning agents work. |
+| [AI Agents](./agentic-ai/overview.mdx) | Learn how agents investigate, propose changes and wait for approval. |
 | [Tutorials](./tutorials/installation.md) | Follow step-by-step lessons from installation to your first AI investigation. |
 | [Guides](./guides/setup.md) | Complete a specific task: configure, secure, monitor or troubleshoot. |
 | [API Reference](./api/overview.md) | Integrate with TCR programmatically. |
