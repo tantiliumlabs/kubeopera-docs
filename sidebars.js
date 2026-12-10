@@ -77,7 +77,7 @@ const sidebars = {
 
     {
       type: 'category',
-      label: 'AI Agents', 
+      label: 'AI Operations',
       items: [
         'agentic-ai/overview',
         'agentic-ai/pipeline',
