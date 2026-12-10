@@ -7,7 +7,7 @@ description: "The agent runtime: agents, tools, durable runs, tenant scoping, th
 
 **Service:** `agent-runtime` · **Port:** 8111 · **Database schema:** `agents`
 
-agent-runtime runs every AI agent in Tantilium CloudRunner (TCR). It starts runs on request and for anomalies, executes them durably, gates every change behind a person's approval, routes model calls across providers, and meters every call against spend caps. The dashboard's AI pages, the chat sidebar and the AI spend console all read from it.
+agent-runtime runs **Agent Core**, the engine behind every AI agent in Tantilium CloudRunner (TCR). It starts runs on request and for anomalies, executes them durably, gates every change behind a person's approval, routes model calls across providers, and meters every call against spend caps. The dashboard's AI pages, the chat sidebar and the AI spend console all read from it.
 
 ## How an agent works
 
@@ -37,9 +37,9 @@ Autonomy decides whether an agent can propose changes; see [Policy and approvals
 
 - **SRE Orchestrator**: starts broad and correlates signals across services. It reports a situation summary, key findings, root cause analysis, recommended actions and monitoring checkpoints. Every automatic investigation uses it.
 - **Incident Responder**: works an incident with the OODA loop (observe, orient, decide, act). It assesses blast radius, finds the cause, proposes runbooks, and drafts the post-incident review.
-- **NodeOps**: reviews node pools, placement, spot use and consolidation, explains pending pods, and proposes drains within PodDisruptionBudgets.
+- **Node Operations**: reviews node pools, placement, spot use and consolidation, explains pending pods, and proposes drains within PodDisruptionBudgets.
 - **App Advisor**: reviews one application in its business context and gives prioritized advice.
-- **Load Test Analyst**: compares load-test results with baselines and live metrics, and finds saturation points.
+- **Load Test Analyst**: compares load-test results with baselines and live metrics to find performance bottlenecks and capacity limits.
 - **Security Auditor**: separates immediate threats from technical debt across vulnerabilities, RBAC, network policy and compliance.
 - **Cost Optimizer**: finds short-term and structural savings in rightsizing, idle capacity and scaling.
 
@@ -115,7 +115,7 @@ A run with a `target_namespace` (a tenant vCluster's host namespace) is a **tena
 
 ## Models
 
-Every model call goes through agent-runtime's **model gateway**.
+Every model call goes through the **model gateway**. An agent requests a tier, and the gateway uses the first available model in that tier's list. A list can mix Claude, OpenAI-compatible and local models.
 
 | Tier | Default model | Override |
 | --- | --- | --- |

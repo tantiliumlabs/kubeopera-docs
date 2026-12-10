@@ -237,7 +237,49 @@ html[data-theme='dark'] .blue { --accent: #7cb4ff; }
 .infoEmpty { color: var(--d-muted); }
 .infoLabel { color: var(--accent, var(--d-brand)); }
 
+/* A dashed frame around steps that belong together */
+.group {
+  border: 1px dashed var(--d-arrow);
+  border-radius: 12px;
+  background: var(--d-surface-2);
+  padding: 12px 14px 14px;
+}
+.groupTitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--d-muted);
+  text-align: center;
+}
+.flow3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+/* Return path from the last step of a .flow3 to its first */
+.loopReturn {
+  position: relative;
+  height: 20px;
+  margin: 8px 15% 0;
+  border: 2px solid var(--d-arrow);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+.loopReturn::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 9px solid var(--d-arrow);
+}
+
 @media (max-width: 900px) {
+  .flow3 { grid-template-columns: minmax(0, 1fr); }
+  .flow3 .arrowRight { transform: rotate(90deg); padding: 4px 0; }
+  .loopReturn { display: none; }
   .flowRow { grid-template-columns: minmax(0, 1fr); }
   .flowRow .arrowRight { transform: rotate(90deg); padding: 4px 0; }
 }
