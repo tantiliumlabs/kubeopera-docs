@@ -105,7 +105,7 @@ Sensitive configuration is stored as Sealed Secrets in Git, and user-managed cre
 - [ ] Change the first administrator's password and enable MFA.
 - [ ] Connect your identity provider and **require SSO** for your organization.
 - [ ] Give people the least-privileged role that works; use custom roles for specialist duties.
-- [ ] Review which decisions [run automatically](../agentic-ai/analysis-agent.md#decisions) before enabling automation in production.
+- [ ] Review the [agent policy](../agentic-ai/policy-and-approvals.md): each agent's autonomy, and the namespaces agents may never change.
 - [ ] Set expiries on access tokens and rotate CI tokens regularly.
 - [ ] Rotate sealed secrets (database, signing keys) on a schedule.
 - [ ] Route critical alerts to your on-call tool (see [Monitoring](./monitoring.md#alerting)).

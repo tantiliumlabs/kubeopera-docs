@@ -23,7 +23,11 @@ Every cycle (five minutes by default), the Optimizer gathers node status, pod st
 - a **health score** from 0 to 100 and an overall status;
 - **issues**, ranked by severity, each with a description, a recommendation and, where one applies, the exact command to fix it.
 
-Critical and warning issues are published to `k8s.anomalies` (routing key `anomaly.kubeopera-ai.{severity}`), where the [anomaly detector](./anomaly-detector.md) and [incident manager](./incident-manager.md) pick them up. An Optimizer issue can open an incident, trigger remediation, and raise the risk score that starts an SRE investigation.
+When the health score is below 70, each critical and warning issue is published to `k8s.anomalies` with routing key `kubeopera-ai.{severity}`.
+
+:::note
+The [anomaly detector](./anomaly-detector.md) and [incident manager](./incident-manager.md) bind `anomaly.#`, so these issues don't reach them yet, and they don't start [automatic investigations](../agentic-ai/pipeline.mdx). Agents can still read the latest report with the `get_optimization_status` tool.
+:::
 
 ```json
 {

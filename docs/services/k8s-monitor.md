@@ -11,7 +11,7 @@ k8s-monitor collects cluster state. On a regular cycle it reads every registered
 
 ## What happens each cycle
 
-Every 30 seconds (by default), for each cluster:
+Every 60 seconds (by default), for each cluster:
 
 1. **Read state**: nodes, pods, control-plane components and API latency.
 2. **Score health**: compute a 0–100 health score (see below).
@@ -48,19 +48,27 @@ k8s-monitor prices each node from its cloud provider's on-demand or spot price (
 
 ## History
 
-Metric points are stored in PostgreSQL, so history survives restarts, charts can show long time ranges, and the predictive scaler has data to forecast from.
+With `DATABASE_URL` set, metric points are stored in PostgreSQL, so history survives restarts, charts can show long time ranges, and the predictive scaler has data to forecast from. Without it, the newest points are kept in memory (`--ring-buffer-capacity`, default 1000 per cluster).
 
 ## Anomaly detection
 
-After each cycle, a statistical detector compares each metric with its rolling baseline:
+After each cycle, a statistical detector compares the newest sample of each metric with the previous 60 (`--anomaly-window`):
 
 ```text
-z = (current_value − rolling_mean) / rolling_std_dev
+z = (current − mean) / standard deviation
 ```
 
-A Z-score of 2.5 or more is **high** severity; 3.5 or more is **critical**. Anomalies are published to `k8s.anomalies` with the routing key `anomaly.k8s-monitor.{severity}` for the [anomaly detector](./anomaly-detector.md) and [incident manager](./incident-manager.md).
+It checks the health score, CPU %, memory %, failed pods, crash loops and API server latency. Detection starts once 10 samples exist. A metric that hasn't varied is skipped, and |z| below 2.5 (`--anomaly-z-threshold`) is ignored.
 
-This detector feeds rule-based remediation. The adaptive, learning detector used by the reactive AI pipeline runs in the [analysis agent](../agentic-ai/analysis-agent.md).
+| \|z\| | Severity |
+| --- | --- |
+| 4.0 or more | `critical` |
+| 3.0 or more | `high` |
+| 2.5 or more | `medium` |
+
+Each anomaly is published to the `k8s.anomalies` topic exchange with routing key `anomaly.{severity}`. The message carries `cluster_id`, `metric`, `value`, `z_score`, `baseline`, `std_dev`, `severity`, `message` and `detected_at`. The [anomaly detector](./anomaly-detector.md) hands high and critical ones to agent-runtime for an [automatic investigation](../agentic-ai/pipeline.mdx), and the [incident manager](./incident-manager.md) opens incidents from them. Without `RABBITMQ_URL`, anomalies are only logged.
+
+Without `DATABASE_URL`, samples are kept in memory and lost on restart, so detection pauses for the first 10 samples after each restart.
 
 ## REST API
 
@@ -79,14 +87,15 @@ This detector feeds rule-based remediation. The adaptive, learning detector used
 
 ## Configuration
 
-| Variable | Default | Description |
+| Setting | Default | Description |
 | --- | --- | --- |
-| `REPORT_INTERVAL` | `30s` | How often to run a cycle. |
-| `DATABASE_URL` | — | PostgreSQL connection (required). |
+| `--interval` | `60s` | How often to run a cycle. |
+| `DATABASE_URL` | — | PostgreSQL time-series store. Optional; without it samples are kept in memory. |
 | `RABBITMQ_URL` | — | RabbitMQ connection, for anomaly publishing. |
-| `ANOMALY_WINDOW_SIZE` | `60` | Data points in the rolling window. |
-| `ANOMALY_Z_THRESHOLD_HIGH` | `2.5` | Z-score for high severity. |
-| `ANOMALY_Z_THRESHOLD_CRITICAL` | `3.5` | Z-score for critical severity. |
+| `--anomaly-window` | `60` | Samples in the rolling window. |
+| `--anomaly-z-threshold` | `2.5` | Lowest \|z\| that counts as an anomaly. |
+| `--cluster-id` | hostname | Cluster ID stamped on anomaly events. |
+| `ANOMALY_RABBITMQ_EXCHANGE` | `k8s.anomalies` | Exchange anomalies are published to. |
 | `ONPREM_RATE_CARD` | — | Path to a rate card for pricing on-premises nodes. |
 | `AUTH_JWT_ACCESS_SECRET` | — | Validates bearer tokens. |
 | `PORT` | `8085` | HTTP port. |

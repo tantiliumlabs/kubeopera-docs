@@ -149,12 +149,8 @@ The browser never calls backend services directly. Every request goes to a Next.
 | `/api/forecasts/*` | predictive-scaler |
 | `/api/incidents/*` | incident-manager |
 | `/api/agents/observability/*` | observability-agent-srv |
-| `/api/agents/analysis/*` | analysis-agent-srv |
-| `/api/agents/action/*` | action-agent-srv |
-| `/api/agents/feedback/*` | feedback-agent-srv |
-| `/api/agents/recommendation/*` | recommendation-agent-srv |
 | `/api/agents/runtime/*` | agent-runtime |
-| `/api/ai/chat` | Claude (streaming) |
+| `/api/ai/chat` | agent-runtime chat (streaming) |
 
 Each service's URL is set with an environment variable such as `KUBEOPERA_API_BASE_URL`. See [Configuration](../guides/configuration.md) for the full list and the [Service port reference](../services/overview.md#service-port-reference) for defaults.
 

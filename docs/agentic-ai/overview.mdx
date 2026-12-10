@@ -1,88 +1,65 @@
 ---
 sidebar_position: 1
-description: "Tantilium CloudRunner's two AI systems, the reactive pipeline and the reasoning runtime, and how they work together."
+description: "How Tantilium CloudRunner's AI works: one agent runtime that investigates anomalies and questions, proposes changes, and waits for a person to approve them."
 ---
-
-import AgentMeshDiagram from '@site/src/components/diagrams/AgentMeshDiagram';
 
 # AI Agents
 
-Tantilium CloudRunner (TCR) runs two AI systems:
+Tantilium CloudRunner (TCR) runs its AI on one service, **[agent-runtime](./agent-runtime.md)**. It runs Claude agents that investigate a cluster with live tools, explain what they found and recommend what to do. A person approves any change before it runs.
 
-- A **reactive pipeline**: small services that analyse every cluster continuously, fix known problems automatically and adjust from the results.
-- A **reasoning runtime**: Claude agents that investigate open-ended questions step by step with live tools, and report what they find.
+Agents start in two ways:
 
-The reactive pipeline handles known problems within seconds. The reasoning runtime handles problems that need investigation. They share data and hand work to each other.
+- **Automatically**, when a high or critical anomaly is detected. See [From anomaly to approval](./pipeline.mdx).
+- **On request**, when a person starts a run from the dashboard or the API, or asks a question in the chat sidebar.
 
-## Agent mesh
+## How it fits together
 
-<AgentMeshDiagram />
+```text
+ cluster metrics ─► k8s-monitor ─► k8s.anomalies (RabbitMQ) ─► anomaly-detector
+                                                                    │
+                                                    POST /internal/v1/anomalies
+                                                                    ▼
+ dashboard / API ──────────────────────────────────────────►  agent-runtime
+   Analysis · Recommendations · Approvals · Runs · Chat         │  agents and tools
+                                                                │  policy gate ─► approvals
+                                                                │  model gateway ─► LLM providers
+                                                                ▼
+                                                    runs, tool calls, approvals, usage (Postgres)
+```
 
-## Two systems at a glance
+1. **[k8s-monitor](../services/k8s-monitor.md)** samples each cluster every 60 seconds and publishes any metric that moves unusually far from its recent baseline.
+2. **[anomaly-detector](../services/anomaly-detector.md)** records the anomaly and hands it to agent-runtime.
+3. **agent-runtime** starts an investigation for high and critical anomalies. The agent uses read-only tools to find the cause. Any change it wants becomes an **approval**: a proposal with a dry-run plan that waits for a person.
+4. The dashboard shows the investigations (**Analysis**), what they concluded (**Recommendations**), the changes waiting for a decision (**Approvals**) and each run's live reasoning (**Runs**). See [AI Agents UI](../platform/ai-agents.md).
 
-| | Reactive pipeline | Reasoning runtime |
+## Agents
+
+| Agent | Scope | Can propose changes |
 | --- | --- | --- |
-| **Triggered by** | Every telemetry cycle (30 seconds) | A person, another service, or automatically when risk exceeds 70 |
-| **Speed** | Under 2 seconds end to end | 30 seconds to a few minutes per run |
-| **Intelligence** | Statistical detection (adaptive Z-scores), plus Claude for recommendations | Claude with extended thinking and tool use |
-| **Acts by** | Kubernetes remediations: scale, restart, cordon | Investigating and proposing prioritized actions, or taking them when permitted |
-| **Produces** | Action outcomes, feedback signals, recommendations | An agent run with findings and a full tool-call history |
-| **Learns from** | Measured outcomes of its own actions, per cluster and metric | Run history and context supplied for each run |
-
-## The reactive pipeline
-
-Five services, connected by RabbitMQ topic exchanges, form a feedback loop:
-
-1. **k8s-monitor** collects a `MetricPoint` from every cluster every 30 seconds.
-2. **[observability-agent](./observability-agent.md)** stores a telemetry snapshot and publishes it to `observability.telemetry`.
-3. **[analysis-agent](./analysis-agent.md)** detects anomalies, scores risk and decides what to do.
-4. **[action-agent](./action-agent.md)** carries out decisions that are approved to run automatically.
-5. **[feedback-agent](./feedback-agent.md)** measures whether each action helped and tells the analysis agent, which tunes its thresholds.
-
-Alongside the loop, **[recommendation-agent](./recommendation-agent.md)** turns insights into recommendations and **[agent-runtime](./agent-runtime.md)** launches an investigation when risk is high.
-
-Read [Reactive AI Pipeline](./pipeline.mdx) for a full walkthrough.
-
-## The reasoning runtime
-
-**[agent-runtime](./agent-runtime.md)** runs agents using the **ReAct** pattern: *reason, act, observe, repeat*. At each step the agent reviews what it knows, calls a tool to learn more or to act, reads the result and decides the next step, until it can answer.
-
-TCR includes seven agents. Each can be launched from the dashboard or the API, and each is limited to the tools for its domain.
-
-| Agent | Scope |
-| --- | --- |
-| `sre_orchestrator` | Open-ended investigation, with every tool. |
-| `security_auditor` | Security posture, findings and RBAC. |
-| `cost_optimizer` | Spend, idle capacity, rightsizing and scaling decisions. |
-| `incident_responder` | Triage and remediation of active incidents. |
-| `node_ops` | Node pools, capacity, consolidation and node health, through [nodes-manager](../services/nodes-manager.md). |
-| `load_test_analyst` | Performance and load-test results. |
-| `app_advisor` | One application's configuration and health. |
+| `sre_orchestrator` | Open-ended investigation with every tool. Runs every automatic investigation. | Yes |
+| `incident_responder` | Triage and remediation of incidents: anomalies, runbooks, post-incident reports. | Yes |
+| `node_ops` | Node pools, capacity, spot use, consolidation and node health. | Yes |
+| `security_auditor` | Security posture, findings and RBAC. | No |
+| `cost_optimizer` | Spend, idle capacity, rightsizing and scaling forecasts. | No |
+| `app_advisor` | One application's configuration and health. | No |
+| `load_test_analyst` | Performance and load-test results. | No |
 
 ## Human control
 
-All automation in TCR is subject to these controls:
+- **Nothing changes without a person.** An agent's change becomes an approval. A person sees the exact payload and a dry-run plan, then approves or rejects it. Approving executes exactly what was reviewed, checked by a hash of the payload.
+- **Automatic runs can only propose.** This is enforced in code, whatever the policy says, so text inside a log or an alert cannot make an agent change anything on its own.
+- **Policy as code.** A versioned policy sets each agent's autonomy and which changes are denied outright, for example anything in `kube-system`. See [Policy and approvals](./policy-and-approvals.md).
+- **Tenant isolation.** A tenant's runs only see that tenant's vCluster, and only through tools that can be pinned to it.
+- **Spend caps.** Every model call is metered and checked against a monthly cap per tenant and for the platform.
+- **Audit.** Every run, tool call, approval and model call is stored with who or what started it.
 
-- **Approval rules.** Every decision carries `AutoApprove`. Actions that are not auto-approved wait in an approval queue for a person (or an authorized agent) to approve or reject.
-- **Guardrails.** Actions respect PodDisruptionBudgets, and scale-ups are verified afterwards and reverted automatically if health drops.
-- **Audit.** Every action, decision, tool call and agent step is recorded with its reason and outcome.
+## Earlier pipeline services
 
-## RabbitMQ exchanges
-
-| Exchange | Producer | Consumers |
-| --- | --- | --- |
-| `observability.telemetry` | observability-agent-srv | analysis-agent-srv |
-| `analysis.decisions` | analysis-agent-srv | action-agent-srv |
-| `analysis.insights` | analysis-agent-srv | recommendation-agent-srv, agent-runtime |
-| `action.outcomes` | action-agent-srv | feedback-agent-srv |
-| `feedback.signals` | feedback-agent-srv | analysis-agent-srv |
-| `security.posture` | security-collector | incident-manager |
-| `cicd.events` | cicd-gateway | observability-agent-srv, incident-manager |
-
-Deployment events from `cicd.events` let the pipeline distinguish a failure that follows a deploy from other failures, and let incidents link to the likely change.
+Earlier releases ran a chain of separate services: observability-, analysis-, action-, feedback- and recommendation-agent-srv. agent-runtime replaces the analysis, action, feedback and recommendation services. They are not deployed, and nothing in the AI features depends on them. observability-agent-srv is still available as an optional telemetry history service; see [Observability agent](./observability-agent.md).
 
 ## Next steps
 
-- **[Reactive AI Pipeline](./pipeline.mdx)**: the loop in depth.
-- **[Agent runtime](./agent-runtime.md)**: agents, tools and how runs work.
+- **[From anomaly to approval](./pipeline.mdx)**: an automatic investigation, step by step.
+- **[Agent runtime](./agent-runtime.md)**: agents, tools, runs, models and configuration.
+- **[Policy and approvals](./policy-and-approvals.md)**: how changes are gated.
 - **[Your first AI investigation](../tutorials/ai-investigation.md)**: try it yourself.

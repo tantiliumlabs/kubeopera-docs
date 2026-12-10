@@ -14,8 +14,7 @@ Tantilium CloudRunner (TCR) is made of components that each own one job. This pa
 | [Automation services](#automation-services) | CI/CD gateway, anomaly detector, predictive scaler, incident manager |
 | [Application delivery](#application-delivery) | App service, app-controller, build-service |
 | [Workflows and pipelines](#workflows-and-pipelines) | workflow-manager, Argo controllers, Spark Operator, Kubeflow Training Operator, KServe, MLflow |
-| [Reactive AI pipeline](#reactive-ai-pipeline) | Observability, analysis, action, feedback and recommendation agents |
-| [Reasoning runtime](#reasoning-runtime) | agent-runtime and its agents |
+| [AI agents](#ai-agents) | agent-runtime, its agents, policy gate and approvals |
 | [Observability services](#observability-services) | log-gateway, slo-manager, apm-gateway, tracing-gateway, rca-engine, Optimizer |
 
 ## Dashboard
@@ -31,7 +30,7 @@ The web dashboard, built with the Next.js App Router, TypeScript and Tailwind CS
 - **Workflows**: every Argo Workflow run across the fleet, plus data pipelines, ML pipelines and the model registry.
 - **Analytics**: forecasts with confidence bands, anomalies and scaling approvals.
 - **Incidents**: incident list, detail and timeline.
-- **AI Agents**: pipeline health, and **Agent Runs** with a live view of each agent's reasoning and tool calls.
+- **AI Agents**: automatic investigations (**Analysis**), their conclusions (**Recommendations**), proposed changes (**Approvals**), and **Runs** with a live view of each agent's reasoning and tool calls.
 - **Monitoring**: cost, performance, security, SLOs, APM and distributed traces.
 - **Nodes**: nodes, node groups and Karpenter node pools, with the autopilot feed and savings.
 - **AI Chat**: a streaming assistant that can query every service.
@@ -134,21 +133,17 @@ Tenants' pipelines run on a dedicated Argo Workflows controller on the host clus
 - KServe on Knative serves each tenant's models, with canary releases and scale to zero.
 - A shared MLflow server records every experiment; each tenant sees only its own. → [ML Pipelines](../platform/ml-pipelines.md)
 
-## Reactive AI pipeline
+## AI agents
 
-A chain of services connected by RabbitMQ that detects problems, acts on them and learns from the result. → [Reactive AI Pipeline](../agentic-ai/pipeline.mdx)
+**agent-runtime** runs Claude-powered agents that reason step by step and call live tools (the ReAct pattern). Each agent is specialized. → [AI Agents](../agentic-ai/overview.mdx)
 
-The **observability agent** stores telemetry snapshots and publishes them to `observability.telemetry`. The **analysis agent** runs Z-score detection over a 60-point rolling window with adaptive per-cluster thresholds, publishes decisions and insights, and tunes its thresholds from `feedback.signals`. The **action agent** executes the auto-approved decisions (scaling a deployment, restarting a pod, cordoning a node) and publishes each outcome.
+The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** interprets performance and load-test results; and **NodeOps** handles node pools, capacity and consolidation.
 
-The **feedback agent** then compares post-action telemetry with the pre-action baseline and publishes a reinforcement or correction signal. Alongside the loop, the **recommendation agent** uses Claude to turn insights into structured, prioritized recommendations.
+When k8s-monitor detects a high or critical anomaly, anomaly-detector hands it to agent-runtime, which starts an SRE Orchestrator investigation automatically. → [From anomaly to approval](../agentic-ai/pipeline.mdx)
 
-## Reasoning runtime
+Agents read freely, but every change they want becomes an **approval**: the exact payload and a dry-run plan, executed only after a person approves it. A versioned policy sets each agent's autonomy and denies changes in system namespaces outright. → [Policy and approvals](../agentic-ai/policy-and-approvals.md)
 
-**agent-runtime** runs Claude-powered agents that reason step by step and call live tools (the ReAct pattern). Each agent is specialized.
-
-The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates active incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** interprets performance and load-test results; and **NodeOps** handles node pools, capacity and consolidation.
-
-Every tool call is streamed to the UI and stored, so each run has a complete, reviewable history. The SRE Orchestrator launches automatically when the analysis risk score exceeds 70. → [Agent runtime](../agentic-ai/agent-runtime.md)
+Every tool call is streamed to the UI and stored, so each run has a complete, reviewable history. Every model call is metered against monthly spend caps. → [Agent runtime](../agentic-ai/agent-runtime.md)
 
 ## Observability services
 

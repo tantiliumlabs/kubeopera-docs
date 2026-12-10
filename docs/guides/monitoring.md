@@ -89,7 +89,6 @@ Grafana ships with dashboards for the platform, provisioned from Git alongside t
 
 - **Platform overview**: health of every TCR service at a glance.
 - **Per-service**: request rate, latency, errors and saturation.
-- **Reactive pipeline**: telemetry throughput, analysis latency, actions taken and feedback signals.
 - **Message bus**: RabbitMQ queue depth, publish and consume rates, and unroutable messages.
 - **Data stores**: PostgreSQL and Redis.
 

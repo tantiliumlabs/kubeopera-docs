@@ -16,7 +16,7 @@ kubectl get pods -n kubeopera-core          # is everything running?
 kubectl logs deploy/<service> -n kubeopera-core --tail=100
 ```
 
-The AI Chat (*"what's wrong with the analysis agent?"*) checks health, logs and recent events.
+The AI Chat (*"why is payments-api restarting?"*) checks health, metrics and recent events.
 :::
 
 ## Installation and upgrades
@@ -110,15 +110,19 @@ The dashboard calls only allowlisted service hostnames. For a service under a cu
 
 ## The AI pipeline
 
-### No recommendations or agent runs are appearing
+### No investigations or recommendations are appearing
 
-- Check that an AI provider key is configured (**Settings → AI Provider Key**) and the tenant has not reached its quota. The Recommendations page says if generation is paused.
-- Check the pipeline's status on `/agents`. Every agent should be healthy.
-- Recommendations appear only when an insight passes the risk threshold; a quiet cluster produces few.
+- Check that agent-runtime is healthy on `/agents`.
+- Check that an AI provider key is configured (**Settings → AI Provider Key**), and that neither the tenant's quota nor its monthly AI spend cap is used up. A run that fails for these reasons says so in its summary.
+- Automatic investigations start only for **high** and **critical** anomalies (`AGENT_ANOMALY_MIN_SEVERITY`); a quiet cluster produces none. Check anomaly-detector's remediation logs (`GET /api/v1/remediations`): a `skipped` log gives the reason, and a `failed` one the error.
+- k8s-monitor needs 10 samples before it detects anything, so nothing is detected for about 10 minutes after it restarts.
+- Recommendations show only **completed** investigations. A failed run appears on Analysis but not on Recommendations.
 
-### The same automatic action keeps happening
+### A proposed change can't be approved
 
-TCR adjusts from outcomes: if an action does not help, feedback raises the threshold and the action becomes less likely. To stop it immediately, change the cluster's [decision rules](../agentic-ai/analysis-agent.md#decisions) so the action requires approval.
+- The approval may have **expired** (after `approval_ttl`, 24 hours by default). Start a new run.
+- The **current** policy may now deny it. The approval moves to `rejected` with the note *denied by current policy*.
+- Someone else may have decided it first: only one decision wins.
 
 ### Events are published but a consumer never receives them
 

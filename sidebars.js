@@ -81,12 +81,9 @@ const sidebars = {
       items: [
         'agentic-ai/overview',
         'agentic-ai/pipeline',
-        'agentic-ai/observability-agent',
-        'agentic-ai/analysis-agent',
-        'agentic-ai/action-agent',
-        'agentic-ai/feedback-agent',
-        'agentic-ai/recommendation-agent',
+        'agentic-ai/policy-and-approvals',
         'agentic-ai/agent-runtime',
+        'agentic-ai/observability-agent',
       ],
     },
 

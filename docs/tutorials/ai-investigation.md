@@ -80,15 +80,15 @@ get_incidents (status: open)
   → INC-4421 "High CPU on payments-api", opened 28 minutes ago
 get_scaling_forecasts
   → 97% CPU forecast in 15 minutes; scaling decision to 5 replicas pending
-get_logs (app: payments-api, since: 30m)
-  → retry storm against the fraud-check service starting 14:02
+get_pipeline_status (cluster_id: prod-us-east)
+  → payments-api v2.14 deployed at 14:01: "retry fraud-check calls on timeout"
 ```
 
 **3. Synthesize.**
 
 ```text
-All three replicas are saturated, and the logs show a retry storm against
-fraud-check starting just before the CPU climb. Scaling will relieve pressure
+All three replicas are saturated, and the CPU climb began right after v2.14,
+which retries fraud-check calls on timeout: a retry storm. Scaling will relieve pressure
 now; the retry storm is the underlying cause. The HPA's maxReplicas of 4 is
 too low for the forecast.
 ```
@@ -99,7 +99,8 @@ too low for the forecast.
 ## payments-api investigation — prod-us-east
 
 ### Root cause
-A retry storm against fraud-check (from 14:02) is multiplying request volume;
+v2.14 (deployed 14:01) retries fraud-check calls on timeout; the resulting
+retry storm is multiplying request volume, and
 all three payments-api replicas are CPU-saturated (88–96%).
 
 ### Immediate actions
@@ -113,11 +114,12 @@ CPU is forecast to reach 97% within 15 minutes without action.
 
 ## Step 4: Act on the findings
 
-From the run's output, select **Approve scaling decision**, or open **Analytics → Scaling Decisions** and approve it there. TCR scales `payments-api` to 5 replicas.
+The agent recommends; you decide. There are two ways a change happens:
 
-If the agent has permission to act, you can instead reply in the run: *"Approve the scaling decision."* The agent calls `approve_scaling_decision`, and the action is recorded in the run's history.
+- **You make it.** Approve the pending scaling decision under **Analytics → Scaling Decisions**, and raise the HPA limit in your GitOps repository.
+- **The agent proposes it.** When an agent with `propose` autonomy calls a change tool, such as `rollback_deployment` (a rollout restart) or `drain_node_action`, nothing runs yet. The call becomes an approval on **AI Agents → Approvals**, with the exact payload and a dry-run plan. Select **Approve** to execute exactly what you reviewed, or **Reject**.
 
-Then watch the Dashboard: CPU drops, and the anomaly clears on the next analysis cycle.
+Either way the decision is recorded. Then watch the Dashboard: CPU drops, and no new anomaly is raised on the next samples.
 
 ## Step 5: Link it to the incident
 
@@ -125,7 +127,7 @@ Open **Incidents → INC-4421**. The agent run is linked on the incident's timel
 
 ## Automatic investigations
 
-When the analysis agent's risk score for a cluster passes 70, TCR starts an SRE Orchestrator run automatically. Filter Agent Runs by **Trigger: auto** to see them.
+When k8s-monitor detects a high or critical anomaly, TCR starts an SRE Orchestrator run on its own. Open **AI Agents → Analysis** to see these investigations, and **Recommendations** for what they concluded and any changes waiting for approval. An automatic run can only propose changes; it never makes them itself. See [From anomaly to approval](../agentic-ai/pipeline.mdx).
 
 ## Stream a run from the API
 
@@ -150,6 +152,7 @@ data: {"type":"done","run_id":"run-abc","payload":null}
 | `tool_call` | A tool call, with its input. |
 | `tool_result` | A tool's result, with its duration. |
 | `tool_error` | A failed tool call. |
+| `retry` | The run is being retried after a temporary failure. |
 | `text` | Part of the agent's written output. |
 | `done` / `error` | The run finished or failed. |
 
@@ -157,11 +160,12 @@ data: {"type":"done","run_id":"run-abc","payload":null}
 
 - How to launch an agent with a focused prompt.
 - How to read the reasoning trace: plan → evidence → synthesis → report.
-- How to act on findings, yourself or through the agent, with everything audited.
-- That high-risk situations trigger investigations automatically.
+- How to act on findings: yourself, or by approving a change the agent proposed.
+- That high and critical anomalies start investigations automatically.
 
 ## Next steps
 
 - **[Agent runtime](../agentic-ai/agent-runtime.md)**: every agent type and tool.
-- **[Reactive AI Pipeline](../agentic-ai/pipeline.mdx)**: what happens before an investigation starts.
+- **[From anomaly to approval](../agentic-ai/pipeline.mdx)**: what happens before an automatic investigation starts.
+- **[Policy and approvals](../agentic-ai/policy-and-approvals.md)**: how proposed changes are gated.
 - **[Incidents](../platform/incidents.md)**: manage the incident end to end.
