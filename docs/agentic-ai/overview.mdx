@@ -1,48 +1,56 @@
 ---
 sidebar_position: 1
-description: "How Tantilium CloudRunner's AI works: one agent runtime that investigates anomalies and questions, proposes changes, and waits for a person to approve them."
+description: "Tantilium CloudRunner's AI agents: specialised agents for investigation, incidents, nodes, security, cost, apps and load tests, built on Agent Core, which works with any model."
 ---
+
+import AgentCoreDiagram from '@site/src/components/diagrams/AgentCoreDiagram';
 
 # AI Agents
 
-Tantilium CloudRunner (TCR) runs its AI on one service, **[agent-runtime](./agent-runtime.md)**. It runs Claude agents that investigate a cluster with live tools, explain what they found and recommend what to do. A person approves any change before it runs.
+Tantilium CloudRunner (TCR) gives you a team of AI agents, each with one job: investigating problems, responding to incidents, managing nodes, auditing security, cutting cost, advising on applications and reading load tests. They look at your clusters with live tools, explain what they found and recommend what to do. A person approves any change before it runs.
 
-Agents start in two ways:
+Every agent is built on **Agent Core**, TCR's own agent engine. Agent Core isn't tied to a model provider or an agent library: the same agents run on Claude, on any OpenAI-compatible model, or on a local model inside your own cluster.
 
-- **Automatically**, when a high or critical anomaly is detected. See [From anomaly to approval](./pipeline.mdx).
-- **On request**, when a person starts a run from the dashboard or the API, or asks a question in the chat sidebar.
+<AgentCoreDiagram />
 
-## How it fits together
+## The agents
 
-```text
- cluster metrics ─► k8s-monitor ─► k8s.anomalies (RabbitMQ) ─► anomaly-detector
-                                                                    │
-                                                    POST /internal/v1/anomalies
-                                                                    ▼
- dashboard / API ──────────────────────────────────────────►  agent-runtime
-   Analysis · Recommendations · Approvals · Runs · Chat         │  agents and tools
-                                                                │  policy gate ─► approvals
-                                                                │  model gateway ─► LLM providers
-                                                                ▼
-                                                    runs, tool calls, approvals, usage (Postgres)
-```
-
-1. **[k8s-monitor](../services/k8s-monitor.md)** samples each cluster every 60 seconds and publishes any metric that moves unusually far from its recent baseline.
-2. **[anomaly-detector](../services/anomaly-detector.md)** records the anomaly and hands it to agent-runtime.
-3. **agent-runtime** starts an investigation for high and critical anomalies. The agent uses read-only tools to find the cause. Any change it wants becomes an **approval**: a proposal with a dry-run plan that waits for a person.
-4. The dashboard shows the investigations (**Analysis**), what they concluded (**Recommendations**), the changes waiting for a decision (**Approvals**) and each run's live reasoning (**Runs**). See [AI Agents UI](../platform/ai-agents.md).
-
-## Agents
-
-| Agent | Scope | Can propose changes |
+| Agent | Its job | Can propose changes |
 | --- | --- | --- |
-| `sre_orchestrator` | Open-ended investigation with every tool. Runs every automatic investigation. | Yes |
-| `incident_responder` | Triage and remediation of incidents: anomalies, runbooks, post-incident reports. | Yes |
-| `node_ops` | Node pools, capacity, spot use, consolidation and node health. | Yes |
-| `security_auditor` | Security posture, findings and RBAC. | No |
-| `cost_optimizer` | Spend, idle capacity, rightsizing and scaling forecasts. | No |
-| `app_advisor` | One application's configuration and health. | No |
-| `load_test_analyst` | Performance and load-test results. | No |
+| **SRE Orchestrator** | Investigates any problem across the platform with every tool, and runs every automatic investigation. | Yes |
+| **Incident Responder** | Works an incident from triage to post-incident review: blast radius, cause, runbooks, fixes. | Yes |
+| **Node Operations** | Manages node pools, placement, spot use and consolidation, and explains pending pods. | Yes |
+| **Security Auditor** | Reviews security posture, findings and RBAC, and ranks what to fix. | No, it advises |
+| **Cost Optimizer** | Finds idle capacity and overspend, and recommends rightsizing with its savings. | No, it advises |
+| **App Advisor** | Reviews one application's configuration, live metrics and anomalies. | No, it advises |
+| **Load Test Analyst** | Interprets load-test and performance results and finds the bottleneck. | No, it advises |
+
+Each agent sees only the tools for its job. Tenant users reach the agents only for their own vCluster.
+
+## What the agents do for you
+
+- **Investigate automatically.** When a high or critical anomaly is detected, the SRE Orchestrator investigates it at once. The investigations appear under **Analysis**. See [From anomaly to approval](./pipeline.mdx).
+- **Recommend.** What each investigation concluded, and what it suggests, appears under **Recommendations**.
+- **Propose fixes.** A change an agent wants waits under **Approvals**, with a dry-run plan, until a person decides.
+- **Answer questions.** Ask about your clusters or apps in the chat sidebar, or start a run with any agent from the dashboard or the API.
+
+See [AI Agents UI](../platform/ai-agents.md) for each screen.
+
+## Agent Core
+
+Agent Core is the engine every agent runs on. It's TCR's own code, built without an agent framework, and it handles everything the agents share:
+
+- **The reasoning loop.** Each agent reasons, calls a tool, reads the result and repeats until it can answer. Its reasoning streams live to the run view.
+- **Tools.** One catalogue of typed tools over the platform's services, each pinned to the caller's scope.
+- **The policy gate.** Every change becomes an approval bound to its exact payload. See [Policy and approvals](./policy-and-approvals.md).
+- **Durable runs.** Runs are queued and survive restarts; each keeps its full history.
+- **The model gateway.** Agents ask for a tier (fast, standard or deep), not a model. Each tier is a list of models tried in order:
+  - **Claude** from Anthropic, with the tenant's own key or the platform's.
+  - **Any OpenAI-compatible API.**
+  - **Local models** served in your cluster, with a GPU pool that scales from zero, for data that must not leave it.
+- **Metering.** Every model call is metered and checked against monthly spend caps.
+
+The service that runs Agent Core is `agent-runtime`. See [Agent runtime](./agent-runtime.md) for its tools, API and configuration.
 
 ## Human control
 
@@ -53,9 +61,7 @@ Agents start in two ways:
 - **Spend caps.** Every model call is metered and checked against a monthly cap per tenant and for the platform.
 - **Audit.** Every run, tool call, approval and model call is stored with who or what started it.
 
-## Earlier pipeline services
-
-Earlier releases ran a chain of separate services: observability-, analysis-, action-, feedback- and recommendation-agent-srv. agent-runtime replaces the analysis, action, feedback and recommendation services. They are not deployed, and nothing in the AI features depends on them. observability-agent-srv is still available as an optional telemetry history service; see [Observability agent](./observability-agent.md).
+Telemetry history for the AI Agents page comes from the optional [observability agent](./observability-agent.md).
 
 ## Next steps
 

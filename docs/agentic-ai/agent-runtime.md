@@ -7,7 +7,7 @@ description: "The agent runtime: agents, tools, durable runs, tenant scoping, th
 
 **Service:** `agent-runtime` · **Port:** 8111 · **Database schema:** `agents`
 
-agent-runtime runs every AI agent in Tantilium CloudRunner (TCR). It starts runs on request and for anomalies, executes them durably, gates every change behind a person's approval, routes model calls across providers, and meters every call against spend caps. The dashboard's AI pages, the chat sidebar and the AI spend console all read from it.
+agent-runtime is the service that runs **Agent Core**, the engine behind every AI agent in Tantilium CloudRunner (TCR). Agent Core is TCR's own code, with no agent framework, and isn't tied to any model provider. It starts runs on request and for anomalies, executes them durably, gates every change behind a person's approval, routes model calls across providers, and meters every call against spend caps. The dashboard's AI pages, the chat sidebar and the AI spend console all read from it.
 
 ## How an agent works
 
@@ -115,7 +115,7 @@ A run with a `target_namespace` (a tenant vCluster's host namespace) is a **tena
 
 ## Models
 
-Every model call goes through agent-runtime's **model gateway**.
+Every model call goes through Agent Core's **model gateway**, so agents never depend on one provider. An agent asks for a tier, and each tier is a list of models from any provider: Anthropic's Claude, any OpenAI-compatible API, or a local model served in your cluster.
 
 | Tier | Default model | Override |
 | --- | --- | --- |

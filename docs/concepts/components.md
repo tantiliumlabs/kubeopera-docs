@@ -135,7 +135,7 @@ Tenants' pipelines run on a dedicated Argo Workflows controller on the host clus
 
 ## AI agents
 
-**agent-runtime** runs Claude-powered agents that reason step by step and call live tools (the ReAct pattern). Each agent is specialized. → [AI Agents](../agentic-ai/overview.mdx)
+TCR's AI agents each have one job, and all run on **Agent Core** (the agent-runtime service): TCR's own agent engine, which reasons step by step with live tools (the ReAct pattern) and works with Claude, any OpenAI-compatible model or a local model. → [AI Agents](../agentic-ai/overview.mdx)
 
 The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** interprets performance and load-test results; and **NodeOps** handles node pools, capacity and consolidation.
 

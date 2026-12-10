@@ -3,6 +3,8 @@ sidebar_position: 3
 description: "How agent-runtime decides whether an agent may change something: autonomy levels, policy rules, and the life of an approval."
 ---
 
+import { StepFlow } from "@site/src/components/diagrams/Pictorial";
+
 # Policy and Approvals
 
 Every tool call an agent makes passes through agent-runtime's **policy gate**. Reads go straight through. A change is denied, or becomes an **approval** that a person reviews before anything runs.
@@ -93,19 +95,17 @@ These rules are enforced in code, whatever the document says:
 
 ## An approval's life
 
-```text
- agent calls a change tool
-          │
-          ▼
- policy gate ── deny ──► the agent is told it was denied
-          │
-   require_approval
-          ▼
- pending ──► approved by a person ──► executing ──► executed | failed
-    │
-    ├──► rejected
-    └──► expired (after approval_ttl)
-```
+<StepFlow
+  title="An approval's life"
+  sections={[{
+    trigger: "An agent calls a change tool",
+    steps: [
+      { title: "The policy gate checks the rules", tags: ["deny: the agent is told it was denied", "require_approval"], tagSep: "or" },
+      { title: "The approval is pending", detail: "A person sees the exact payload and the dry-run plan." },
+      { title: "A person decides", chain: ["approved", "executing", "executed or failed"], detail: "Or it is rejected, or it expires after approval_ttl. Neither changes anything." },
+    ],
+  }]}
+/>
 
 ### Proposal
 
