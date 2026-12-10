@@ -135,9 +135,9 @@ Tenants' pipelines run on a dedicated Argo Workflows controller on the host clus
 
 ## AI agents
 
-TCR's AI agents each have one job, and all run on **Agent Core** (the agent-runtime service): TCR's own agent engine, which reasons step by step with live tools (the ReAct pattern) and works with Claude, any OpenAI-compatible model or a local model. → [AI Agents](../agentic-ai/overview.mdx)
+TCR has seven AI agents, each with a specific purpose. They run on **Agent Core** (the agent-runtime service), which works with Claude, OpenAI-compatible models and local models. → [AI Agents](../agentic-ai/overview.mdx)
 
-The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** interprets performance and load-test results; and **NodeOps** handles node pools, capacity and consolidation.
+The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** finds performance bottlenecks in load-test results; and **Node Operations** handles node pools, capacity and consolidation.
 
 When k8s-monitor detects a high or critical anomaly, anomaly-detector hands it to agent-runtime, which starts an SRE Orchestrator investigation automatically. → [From anomaly to approval](../agentic-ai/pipeline.mdx)
 
