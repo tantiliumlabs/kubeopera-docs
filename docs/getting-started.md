@@ -16,7 +16,7 @@ TCR runs on AWS, Azure, Google Cloud, Oracle Cloud and your own infrastructure. 
 | --- | --- |
 | Platform engineer | Create and operate clusters across clouds from one control plane, with tenancy, quotas and policy. |
 | Application developer | Deploy an application from a Git repository or container image without writing Kubernetes manifests, and see its logs, metrics and traces in one place. |
-| SRE or DevOps engineer | Detect anomalies, remediate them automatically, manage incidents, and find root causes with AI investigation. |
+| SRE or DevOps engineer | Detect anomalies, find root causes with AI investigation, approve fixes and manage incidents. |
 | FinOps practitioner | See cost per namespace and workload, forecast spend, and apply rightsizing recommendations. |
 
 ## What it does
@@ -24,8 +24,8 @@ TCR runs on AWS, Azure, Google Cloud, Oracle Cloud and your own infrastructure. 
 - **Cluster management.** Create, register and upgrade clusters on EKS, AKS, GKE, OKE or your own infrastructure. Give each team an isolated virtual cluster.
 - **Application delivery.** Describe an application (image or repository, ports, resources, scaling). TCR generates the Kubernetes manifests and deploys them through GitOps.
 - **Observability.** Health scores, metrics, logs, traces, SLOs and application performance, correlated per workload.
-- **Automatic remediation.** An AI pipeline detects anomalies, applies safe fixes, measures whether they worked, and adjusts its thresholds.
-- **AI investigation.** Reasoning agents inspect your cluster with live tools and return a ranked root cause and a fix. They start on request or when a high or critical anomaly is detected, and any change they propose waits for your approval.
+- **Anomaly detection.** Each cluster's metrics are compared with their recent baseline, and unusual changes are flagged.
+- **AI investigation.** AI agents inspect your cluster with live tools and return the likely cause and a fix. They start on request or when a high or critical anomaly is detected, and any change they propose waits for your approval.
 - **Cost and capacity.** Cost forecasting, rightsizing, predictive scaling and automatic node management.
 - **Security.** Continuous scanning and compliance scoring.
 - **Automation.** A REST API and webhooks for scripts and CI pipelines.
