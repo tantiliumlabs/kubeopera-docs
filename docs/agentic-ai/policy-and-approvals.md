@@ -16,7 +16,7 @@ Each tool has an effect:
 | Effect | Meaning | Tools |
 | --- | --- | --- |
 | `read_only` | Reads data. | Every `get_*` tool. |
-| `write` | Changes the cluster. | `drain_node_action`, `rollback_deployment`, `execute_runbook` |
+| `write` | Changes the cluster. | `drain_node_action`, `rollback_deployment`, `restart_deployment`, `execute_runbook` |
 | `side_effect` | Reaches outside the platform, such as a message or a ticket. | None built in. Tools from external MCP servers may declare it. |
 
 `write` and `side_effect` tools are **change tools**.
@@ -117,7 +117,8 @@ When a call needs approval, the gate:
    | Tool | Plan |
    | --- | --- |
    | `drain_node_action` | nodes-manager's drain preview: the pods that would be evicted and anything that blocks the drain. |
-   | `rollback_deployment` | kubeopera-api's restart with `dry_run: true`. |
+   | `rollback_deployment` | The revision the app would go back to, and what changes: the image, port, resources and the names of environment variables. |
+   | `restart_deployment` | The pods that would be replaced. |
    | `execute_runbook` | The runbook's steps from incident-manager. |
 
 3. Stores the approval as `pending` with an expiry.

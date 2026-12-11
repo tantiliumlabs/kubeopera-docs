@@ -24,7 +24,7 @@ Agents follow the **ReAct** loop: reason, call a tool, read the result, repeat.
 | Agent (`agent_type`) | Model tier | Max iterations | Default autonomy | Tools |
 | --- | --- | --- | --- | --- |
 | `sre_orchestrator` | standard | 20 | propose | All |
-| `incident_responder` | standard | 15 | propose | Incidents, anomalies, cluster health, pod and node metrics, runbooks, post-incident reports, `drain_node_action`, `rollback_deployment` |
+| `incident_responder` | standard | 15 | propose | Incidents, anomalies, cluster health, pod and node metrics, runbooks, post-incident reports, app versions, `drain_node_action`, `rollback_deployment`, `restart_deployment` |
 | `node_ops` | standard | 15 | propose | Node pools and claims, scheduling decisions, spot market, consolidation, placement, health, incidents, anomalies, `drain_node_action` |
 | `app_advisor` | standard | 12 | observe | App profile, advice and live metrics, health, pod metrics, anomalies |
 | `load_test_analyst` | standard | 10 | observe | Load-test analysis, optimization status, health, pod and node metrics, forecasts, anomalies |
@@ -64,13 +64,15 @@ Downstream calls time out after 15 seconds. Services that need a JWT get a short
 | `get_resource_optimizer_status`, `get_resource_optimizer_recommendations` | k8s-optimizer | read | No |
 | `get_app_profile`, `get_app_advice`, `get_app_live_metrics` | app-advisor-srv, with the caller's token | read | Tenant chat only |
 | `drain_node_action` ✎ | nodes-manager: cordon the node, then evict its pods | write | No (shared host) |
-| `rollback_deployment` ✎ | kubeopera-api: restart the Deployment's rollout | write | Yes (`namespace`) |
+| `get_deployment_revisions` | kubeopera-api: an app's versions | read | Yes (`namespace`) |
+| `rollback_deployment` ✎ | kubeopera-api: put an app back to an earlier version | write | Yes (`namespace`) |
+| `restart_deployment` ✎ | kubeopera-api: restart one of the platform's deployments | write | No (shared host) |
 | `execute_runbook` ✎ | incident-manager: run a runbook | write | No |
 
 ✎ = change tool, gated by [policy](./policy-and-approvals.md).
 
 :::note
-Despite its name, `rollback_deployment` restarts a rollout: pods are replaced with the same spec and images. It doesn't revert to an older revision.
+`rollback_deployment` restores the image, port, environment variables and resources of the revision it names. The change goes through Git, like a [rollback in the dashboard](../services/kubeopera-api.md#deployment-history-and-rollback). It works on customers' apps. The platform's own services are rolled back by reverting the change in the GitOps repository.
 :::
 
 External MCP servers listed in `MCP_SERVERS` add their **read-only** tools to platform runs.
@@ -189,7 +191,7 @@ Internal endpoints take `X-Internal-Key`:
 | `AUTH_JWKS_URL` | — | Validates user tokens. |
 | `AUTH_JWT_ACCESS_SECRET` | — | Mints short-lived service tokens for downstream calls. |
 | `AUTH_SERVICE_BASE_URL`, `AI_CREDENTIAL_INTERNAL_API_KEY` | — | AI credential and quota lookups. |
-| `KUBEOPERA_API_BASE_URL`, `KUBEOPERA_INTERNAL_API_KEY` | — | Clusters, namespace owners and rollout restarts. Without the key, anomalies in tenant namespaces don't start runs. |
+| `KUBEOPERA_API_BASE_URL`, `KUBEOPERA_INTERNAL_API_KEY` | — | Clusters, namespace owners, app versions, rollbacks and restarts. Without the key, anomalies in tenant namespaces don't start runs. |
 | `AGENT_RUNTIME_INTERNAL_KEY` | — | Turns on `/internal/v1/anomalies`; must match anomaly-detector's. |
 | `AI_USAGE_INTERNAL_KEY` | — | Turns on `/internal/v1/usage` and `/internal/v1/budget/check`. |
 | `AGENT_ANOMALY_MIN_SEVERITY` | `high` | Lowest anomaly severity that starts an automatic run. |
