@@ -11,22 +11,22 @@ Every screen calls [agent-runtime](../agentic-ai/agent-runtime.md) through the d
 
 | Screen | Path | Shows |
 | --- | --- | --- |
-| [AI Agents](#ai-agents-status) | `/agents` | Health of the AI services. |
+| [AI Agents](#ai-agents) | `/agents` | The agents, what each one does and its latest activity. |
 | [Analysis](#analysis) | `/agents/analysis` | Automatic investigations of anomalies. |
 | [Recommendations](#recommendations) | `/agents/recommendations` | What those investigations concluded, and the changes waiting. |
 | [Approvals](#approvals) | `/agents/approvals` | Proposed changes to approve or reject. |
 | [Runs](#runs) | `/agents/runs` | Every run; start a new one. |
 | [Run detail](#run-detail) | `/agents/runs/{id}` | One run's reasoning, tool calls and answer, live. |
 | [Usage](#usage) | `/agents/usage` | AI spend. |
+| [Observability](../agentic-ai/observability.md) | `/agents/observability` | The health of the platform or your vCluster. |
 
-## AI Agents status
+## AI Agents
 
-Health cards, refreshed every 30 seconds:
+Choose an agent and ask it to look into something. The screen refreshes every 30 seconds.
 
-- **Agent Runtime**: agent-runtime's health check.
-- **Observability**: the optional [observability agent](../agentic-ai/observability-agent.md).
-
-A card shows **Offline** when its service doesn't answer, including when it isn't deployed.
+- **Counters:** runs in progress, changes waiting for approval, and recent automatic investigations.
+- **Agents:** one card each, with its purpose and latest run. Agents that can propose changes are listed apart from those that only advise.
+- **Services behind the agents** (staff only): whether Agent Core and the telemetry collector are running.
 
 ## Analysis
 

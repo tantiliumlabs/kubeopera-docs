@@ -5,7 +5,7 @@ description: Triage, remediate and learn from incidents with timelines, runbooks
 
 # Incidents
 
-The Incidents page (`/incidents`) is where incidents are triaged and resolved. Its data comes from the [incident manager](../services/incident-manager.md). Tantilium CloudRunner (TCR) opens incidents automatically from anomalies, self-healing events and security findings, and users can open them manually.
+The Incidents page (`/incidents`) is where incidents are triaged and resolved. Its data comes from the [incident manager](../services/incident-manager.md). Tantilium CloudRunner (TCR) opens incidents automatically from anomalies and security findings, and users can open them manually.
 
 ## Layout
 

@@ -160,7 +160,7 @@ An AI assistant is available from every page. It answers questions in plain lang
 
 - report cluster health, cost and security posture;
 - find anomalies, forecasts and incidents;
-- read the AI pipeline's telemetry, analysis, actions and recommendations;
+- read the AI agents' investigations, recommendations and approvals;
 - check the AI Optimizer's status and reports.
 
 The chat is limited to your role. Tenant users get tools scoped to their own organization and applications, such as their apps' profiles and AI advice, and never see other tenants' data.

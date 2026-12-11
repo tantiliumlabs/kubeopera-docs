@@ -53,7 +53,7 @@ The dashboard (`kubeopera-frontend`) reads two kinds of variable:
 | `ANOMALY_DETECTOR_BASE_URL` | `http://anomaly-detector:8088` | anomaly-detector |
 | `PREDICTIVE_SCALER_BASE_URL` | `http://predictive-scaler:8089` | predictive-scaler |
 | `INCIDENT_MANAGER_BASE_URL` | `http://incident-manager:8090` | incident-manager |
-| `OBSERVABILITY_AGENT_SRV_BASE_URL` | `http://observability-agent-srv:8092` | observability-agent |
+| `OBSERVABILITY_AGENT_SRV_BASE_URL` | `http://observability-agent-srv:8092` | [Observability](../agentic-ai/observability.md) |
 | `AGENT_RUNTIME_BASE_URL` | `http://agent-runtime:8111` | agent-runtime |
 | `K8S_OPTIMIZER_BASE_URL` | `http://k8s-optimizer:8097` | k8s-optimizer |
 | `APP_INTERNAL_URL` | `http://localhost:3000` | The dashboard itself, for server-side calls between its own routes. |

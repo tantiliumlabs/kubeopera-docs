@@ -17,7 +17,7 @@ TCR combines these into one platform with one data model, one API and one dashbo
 
 ### Event-driven by default
 
-Services communicate through RabbitMQ topic exchanges. When telemetry is collected, every service that subscribes to it receives it immediately. Services do not poll each other and there is no central coordinator. A new capability subscribes to existing events without changes to the services that publish them.
+Services communicate through RabbitMQ topic exchanges. When an anomaly is detected, every service that subscribes to anomalies receives it immediately. Services do not poll each other and there is no central coordinator. A new capability subscribes to existing events without changes to the services that publish them.
 
 ### Autonomous, with humans in control
 
