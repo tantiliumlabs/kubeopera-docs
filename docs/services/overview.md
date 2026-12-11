@@ -19,7 +19,7 @@ Tantilium CloudRunner's backend is a set of Go services. Each owns one domain, i
 | | [workflow-manager](./workflow-manager.md) | 8120 | Cross-cluster Argo workflows, data and ML pipelines, model registry. |
 | | [nodes-manager](./nodes-manager.md) | 8115 | Karpenter node pools, rightsizing, node health autopilot and savings. |
 | | [cache-service](./cache-service.md) | 8080 | Shared caching and rate-limit counters. |
-| **Automation** | [anomaly-detector](./anomaly-detector.md) | 8088 | Alert rules and self-healing. |
+| **Automation** | [anomaly-detector](./anomaly-detector.md) | 8088 | Anomaly history, and handing anomalies to AI agents. |
 | | [predictive-scaler](./predictive-scaler.md) | 8089 | Load forecasts and scaling decisions. |
 | | [incident-manager](./incident-manager.md) | 8090 | Incidents, correlation, runbooks and notifications. |
 | **App delivery** | [App lifecycle](./app-lifecycle.mdx) | 8112 | Manifest generation from an app schema. |

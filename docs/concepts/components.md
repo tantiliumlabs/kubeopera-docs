@@ -84,7 +84,7 @@ Receives GitHub and GitLab webhooks (verified with HMAC-SHA256), records pipelin
 
 ### Anomaly detector
 
-Consumes anomaly events from `k8s.anomalies`, evaluates per-cluster alert rules, runs self-healing actions that are approved to run automatically, logs every remediation, and publishes the result to `k8s.selfheal`. → [Anomaly detector](../services/anomaly-detector.md)
+Stores the anomalies published to `k8s.anomalies`, hands each one to agent-runtime to investigate, and logs what came of it. It changes nothing itself. → [Anomaly detector](../services/anomaly-detector.md)
 
 ### Predictive scaler
 
@@ -94,7 +94,7 @@ Forecasts load from historical metrics using Holt-Winters smoothing, with 95% co
 
 Manages incidents from detection to resolution:
 
-- consumes anomalies, self-healing results and security findings;
+- consumes anomalies, hand-off results and security findings;
 - groups related events (same cluster, category and namespace within five minutes) into one incident to prevent alert storms;
 - runs runbooks (kubectl, HTTP, notify and wait steps);
 - notifies Slack and PagerDuty;
