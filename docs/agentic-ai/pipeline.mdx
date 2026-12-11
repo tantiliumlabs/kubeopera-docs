@@ -83,7 +83,7 @@ The run is queued in Postgres and executed by an agent-runtime worker; see [Runs
 
 1. Checks cluster health, pod and node metrics, recent anomalies, incidents, pipelines and forecasts with read-only tools.
 2. Forms a cause from the evidence.
-3. Proposes any change through a change tool, such as `rollback_deployment` (a rollout restart) or `drain_node_action`. The [policy gate](./policy-and-approvals.md) turns the call into an approval and tells the agent it has **not** been executed.
+3. Proposes any change through a change tool, such as `rollback_deployment` (back to an earlier version) or `drain_node_action`. The [policy gate](./policy-and-approvals.md) turns the call into an approval and tells the agent it has **not** been executed.
 4. Finishes with Root Cause Analysis, Recommended Actions and Monitoring Checkpoints. This final answer is stored as the run's **summary**.
 
 ## Where to see it
@@ -97,13 +97,13 @@ The run is queued in Postgres and executed by an agent-runtime worker; see [Runs
 
 ## Example
 
-Pods of `payments-api` start crash-looping: a slow memory leak gets them killed for running out of memory.
+A new version of `payments-api` uses more memory than its limit allows, and its pods start crash-looping.
 
 1. **Detect.** On the next sample, `crash_loop_count` jumps from 0 to 3. Its z-score is far above 4, so k8s-monitor publishes a critical anomaly.
 2. **Hand off.** anomaly-detector stores it, suggests `restart_pod` and hands it to agent-runtime. The log becomes `handed_off`.
-3. **Investigate.** The agent reads pod metrics and recent incidents. It sees memory climbing steadily on every replica until each is killed, and no deploy in the last day.
-4. **Propose.** As a stopgap it calls `rollback_deployment`, which restarts the Deployment's rollout. The policy gate stores an approval and runs a dry run that shows which pods would be replaced.
-5. **Recommend.** Its answer gives the cause (a leak, not a bad release), the evidence, the restart as an immediate step, and a raised memory limit plus a fix in the service as the lasting ones.
+3. **Investigate.** The agent reads pod metrics and recent incidents. It sees the new pods killed for running out of memory, then lists the app's versions: revision 8 was deployed ten minutes before the crashes started, and revision 7 ran without trouble.
+4. **Propose.** It calls `rollback_deployment` with revision 7. The policy gate stores an approval and runs a dry run that shows what would change, such as the image.
+5. **Recommend.** Its answer gives the cause (the new release), the evidence, the rollback as the immediate step, and a fix in the service or a higher memory limit before releasing again.
 6. **Decide.** The Recommendations page shows the conclusion and "1 proposed change is waiting for approval". An engineer reviews it on Approvals and approves it. agent-runtime executes exactly the reviewed payload and records the result.
 
 ## Next steps

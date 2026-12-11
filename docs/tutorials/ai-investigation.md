@@ -117,7 +117,7 @@ CPU is forecast to reach 97% within 15 minutes without action.
 The agent recommends; you decide. There are two ways a change happens:
 
 - **You make it.** Approve the pending scaling decision under **Analytics → Scaling Decisions**, and raise the HPA limit in your GitOps repository.
-- **The agent proposes it.** When an agent with `propose` autonomy calls a change tool, such as `rollback_deployment` (a rollout restart) or `drain_node_action`, nothing runs yet. The call becomes an approval on **AI Agents → Approvals**, with the exact payload and a dry-run plan. Select **Approve** to execute exactly what you reviewed, or **Reject**.
+- **The agent proposes it.** When an agent with `propose` autonomy calls a change tool, such as `rollback_deployment` (back to an earlier version) or `drain_node_action`, nothing runs yet. The call becomes an approval on **AI Agents → Approvals**, with the exact payload and a dry-run plan. Select **Approve** to execute exactly what you reviewed, or **Reject**.
 
 Either way the decision is recorded. Then watch the Dashboard: CPU drops, and no new anomaly is raised on the next samples.
 
