@@ -76,7 +76,7 @@ Published to the `cicd.events` exchange:
 | `cicd.{provider}.run_failed` | A run fails. |
 | `cicd.{provider}.deployed` | A run that deploys to a cluster finishes. |
 
-The observability agent attaches deployment events to telemetry as change markers, and the incident manager links failed runs and recent deploys to incidents.
+The incident manager links failed runs and recent deploys to incidents.
 
 ## REST API
 

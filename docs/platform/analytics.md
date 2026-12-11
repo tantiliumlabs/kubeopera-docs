@@ -45,10 +45,10 @@ A table of anomalies detected across your clusters, newest first.
 | **Value / Z-score** | The observed value, and how many standard deviations it was from normal. |
 | **Baseline** | The rolling average the value was compared against. |
 | **Severity** | Low, medium, high or critical. |
-| **Healing** | Whether a self-healing action ran, and its result. |
+| **Investigation** | Whether an AI agent is investigating, and the outcome. |
 | **Detected** | How long ago it was detected. |
 
-Filter by severity, and select an anomaly to see its detail, the remediation that ran (if any), and links to related incidents. **Acknowledge** marks it as seen; acknowledged anomalies are removed from the critical count.
+Filter by severity, and select an anomaly to see its detail, the AI investigation (if any), and links to related incidents. **Acknowledge** marks it as seen; acknowledged anomalies are removed from the critical count.
 
 ## Scaling decisions
 
@@ -66,5 +66,5 @@ The **Cost Optimizer** agent can review pending decisions with the `get_scaling_
 ## Next steps
 
 - **[Predictive scaler](../services/predictive-scaler.md)**: configuration and API.
-- **[Anomaly detector](../services/anomaly-detector.md)**: alert rules and self-healing.
+- **[Anomaly detector](../services/anomaly-detector.md)**: alert rules and automatic investigations.
 - **[From anomaly to approval](../agentic-ai/pipeline.mdx)**: how anomalies start automatic investigations.

@@ -9,7 +9,7 @@ import { EntityModel } from "@site/src/components/diagrams/Pictorial";
 
 **Service:** `incident-manager` · **Port:** 8090 · **Database schema:** `incidents`
 
-incident-manager handles incidents from the first signal to the post-incident review. It groups anomalies, self-healing events, security findings and failed deploys into **incidents**, runs **runbooks**, sends **notifications**, and tracks recovery times.
+incident-manager handles incidents from the first signal to the post-incident review. It groups anomalies, security findings and failed deploys into **incidents**, runs **runbooks**, sends **notifications**, and tracks recovery times.
 
 For the user's view, see [Incidents](../platform/incidents.md).
 
@@ -20,7 +20,7 @@ incident-manager subscribes to:
 | Exchange | Opens incidents for… |
 | --- | --- |
 | `k8s.anomalies` | High and critical anomalies. |
-| `k8s.selfheal` | Failed self-healing actions (and records successful ones on existing incidents). |
+| `k8s.selfheal` | Anomalies that couldn't be handed to the AI agents. Successful hand-offs are recorded on the open incident. |
 | `security.posture` | Critical security findings. |
 | `cicd.events` | Failed deploys to production, and links recent deploys to open incidents. |
 | `nodes.events` | Node failures and interruptions. |

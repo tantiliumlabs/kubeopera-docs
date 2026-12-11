@@ -39,7 +39,7 @@ Tantilium CloudRunner's backend is a set of Go services. Each owns one domain, i
 | | [cluster-provisioner](./cluster-provisioner.md) | — | Provisions cloud clusters with Terraform. |
 | | [gitops-scaffolder](./gitops-scaffolder.md) | — | Generates GitOps environments for new clusters. |
 
-The AI services are documented in [AI Agents](../agentic-ai/overview.mdx): agent-runtime (8111) and the optional observability-agent-srv (8092).
+The AI services are documented in [AI Agents](../agentic-ai/overview.mdx): Agent Core (agent-runtime, 8111) and [Observability](../agentic-ai/observability.md) (observability-agent-srv, 8092).
 
 ### Service port reference
 
@@ -91,13 +91,12 @@ Services publish events to RabbitMQ topic exchanges, and any service can subscri
 
 | Exchange | Routing keys | Publisher | Consumers |
 | --- | --- | --- | --- |
-| `observability.telemetry` | `telemetry.{cluster}` | observability-agent-srv | — (for your own integrations) |
 | `k8s.anomalies` | `anomaly.{severity}` | k8s-monitor | anomaly-detector, incident-manager |
-| `k8s.selfheal` | `heal.{action}` | anomaly-detector | incident-manager |
+| `k8s.selfheal` | `heal.{action}` | anomaly-detector (the outcome of each hand-off to the AI agents) | incident-manager |
 | `security.posture` | `posture.{severity}` | security-collector | incident-manager |
-| `cicd.events` | `cicd.{provider}.{event}` | cicd-gateway | observability-agent-srv, incident-manager |
+| `cicd.events` | `cicd.{provider}.{event}` | cicd-gateway | incident-manager |
 | `incidents.events` | `incident.{event}` | incident-manager | kubeopera-api (webhooks) |
-| `nodes.events` | `nodes.{event}` | nodes-manager | incident-manager, observability-agent-srv |
+| `nodes.events` | `nodes.{event}` | nodes-manager | incident-manager |
 
 Routing keys start with a fixed segment per exchange, and consumers bind with a pattern such as `anomaly.#`, so every publisher's messages reach every consumer of that exchange.
 
