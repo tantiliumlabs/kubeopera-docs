@@ -1,0 +1,829 @@
+{
+  "agents": [
+    {
+      "id": "app-advisor",
+      "version": "1.0.0",
+      "name": "App Advisor",
+      "purpose": "Reviews the health of your applications and recommends improvements.",
+      "owner": "Platform SRE",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "app_advisor"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 12
+      },
+      "tools": [
+        {
+          "name": "get_app_profile",
+          "access": "read"
+        },
+        {
+          "name": "get_app_advice",
+          "access": "read"
+        },
+        {
+          "name": "get_app_live_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_pod_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "How healthy are my applications?"
+      },
+      "digest": "sha256:2da2c5c644a68eec179ad32f0b8ed1bfd110f1cbe70c05e8b91b793eb18072f4",
+      "identity": "spiffe://tcr/agent/app-advisor",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "cost-optimizer",
+      "version": "1.0.0",
+      "name": "Cost Optimizer",
+      "purpose": "Finds idle capacity and overspend, and recommends rightsizing.",
+      "owner": "FinOps",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "cost_optimizer"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "fast",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 10
+      },
+      "tools": [
+        {
+          "name": "get_cluster_cost",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_report",
+          "access": "read"
+        },
+        {
+          "name": "get_scaling_forecasts",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_list",
+          "access": "read"
+        },
+        {
+          "name": "get_multi_cluster_overview",
+          "access": "read"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "Where can I cut costs this month?"
+      },
+      "digest": "sha256:d76431bab99c7d5f3e678dff49f47259f6f879a81e8f9d60188f332062f8335e",
+      "identity": "spiffe://tcr/agent/cost-optimizer",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "incident-responder",
+      "version": "1.0.0",
+      "name": "Incident Responder",
+      "purpose": "Triages open incidents, finds the cause and recommends the fix.",
+      "owner": "Platform SRE",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "incident_responder"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "propose",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use",
+          "long-context"
+        ]
+      },
+      "limits": {
+        "max_iterations": 15
+      },
+      "tools": [
+        {
+          "name": "get_incidents",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_pod_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_node_metrics",
+          "access": "read"
+        },
+        {
+          "name": "execute_runbook",
+          "access": "change"
+        },
+        {
+          "name": "get_runbook_execution",
+          "access": "read"
+        },
+        {
+          "name": "generate_post_incident_report",
+          "access": "read"
+        },
+        {
+          "name": "drain_node_action",
+          "access": "change"
+        },
+        {
+          "name": "get_deployment_revisions",
+          "access": "read"
+        },
+        {
+          "name": "rollback_deployment",
+          "access": "change"
+        },
+        {
+          "name": "restart_deployment",
+          "access": "change"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "Triage my open incidents and tell me what to fix first."
+      },
+      "digest": "sha256:62d831933623272c364b583b14b27db05f001f03e9afa0822acaf44da7628b9a",
+      "identity": "spiffe://tcr/agent/incident-responder",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "load-test-analyst",
+      "version": "1.0.0",
+      "name": "Load Test Analyst",
+      "purpose": "Analyses load-test results to find performance bottlenecks and capacity limits.",
+      "owner": "Performance engineering",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "load_test_analyst"
+      ],
+      "scope": [
+        "platform"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 10
+      },
+      "tools": [
+        {
+          "name": "get_load_test_analysis",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_status",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_pod_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_node_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_scaling_forecasts",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "What limited performance in the last load test?"
+      },
+      "digest": "sha256:38786ca444f8fce12f564d63d0729cd628537570096527ec59a56fd1461b6d43",
+      "identity": "spiffe://tcr/agent/load-test-analyst",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "node-operations",
+      "version": "1.0.0",
+      "name": "Node Operations",
+      "purpose": "Reviews node pools, pod placement, spot instances and consolidation.",
+      "owner": "Platform SRE",
+      "kind": "llm-agent",
+      "controller": "plimsoll",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "node_ops"
+      ],
+      "scope": [
+        "platform"
+      ],
+      "autonomy": "propose",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 15
+      },
+      "tools": [
+        {
+          "name": "get_node_pools",
+          "access": "read"
+        },
+        {
+          "name": "get_node_claims",
+          "access": "read"
+        },
+        {
+          "name": "get_scheduling_decisions",
+          "access": "read"
+        },
+        {
+          "name": "get_spot_market",
+          "access": "read"
+        },
+        {
+          "name": "get_consolidation_plan",
+          "access": "read"
+        },
+        {
+          "name": "get_workload_placement",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_incidents",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        },
+        {
+          "name": "drain_node_action",
+          "access": "change"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "Which nodes are underused, and which could be drained?"
+      },
+      "digest": "sha256:49bf8fcdf505c09304a2fbfe511ba303b32d59a354ac1e4ed47b9d4e067e460e",
+      "identity": "spiffe://tcr/agent/node-operations",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "platform-assistant",
+      "version": "1.0.0",
+      "name": "Platform Assistant",
+      "purpose": "Answers questions about clusters, apps and costs in the AI sidebar.",
+      "owner": "Platform SRE",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "chat",
+      "aliases": [
+        "chat"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 8
+      },
+      "tools": [
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_cost",
+          "access": "read"
+        },
+        {
+          "name": "get_node_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_list",
+          "access": "read"
+        },
+        {
+          "name": "get_multi_cluster_overview",
+          "access": "read"
+        },
+        {
+          "name": "get_node_pools",
+          "access": "read"
+        },
+        {
+          "name": "get_workload_placement",
+          "access": "read"
+        },
+        {
+          "name": "get_consolidation_plan",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_status",
+          "access": "read"
+        },
+        {
+          "name": "get_resource_optimizer_status",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_report",
+          "access": "read"
+        },
+        {
+          "name": "get_pod_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_security_posture",
+          "access": "read"
+        },
+        {
+          "name": "get_pipeline_status",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        },
+        {
+          "name": "get_scaling_forecasts",
+          "access": "read"
+        },
+        {
+          "name": "get_incidents",
+          "access": "read"
+        },
+        {
+          "name": "get_node_claims",
+          "access": "read"
+        },
+        {
+          "name": "get_scheduling_decisions",
+          "access": "read"
+        },
+        {
+          "name": "get_spot_market",
+          "access": "read"
+        },
+        {
+          "name": "get_alert_rules",
+          "access": "read"
+        },
+        {
+          "name": "get_runbook_execution",
+          "access": "read"
+        },
+        {
+          "name": "generate_post_incident_report",
+          "access": "read"
+        },
+        {
+          "name": "get_deployment_revisions",
+          "access": "read"
+        },
+        {
+          "name": "get_load_test_analysis",
+          "access": "read"
+        },
+        {
+          "name": "get_app_profile",
+          "access": "read"
+        },
+        {
+          "name": "get_app_advice",
+          "access": "read"
+        },
+        {
+          "name": "get_app_live_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_resource_optimizer_recommendations",
+          "access": "read"
+        }
+      ],
+      "tenant_tools": [
+        "get_app_profile",
+        "get_app_advice",
+        "get_app_live_metrics"
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {},
+      "digest": "sha256:0e2cd0d21b4a4980bf7f54c7b00144a151dcbf52acf740285a78d90150c077ff",
+      "identity": "spiffe://tcr/agent/platform-assistant",
+      "eval_scenarios": 0
+    },
+    {
+      "id": "security-auditor",
+      "version": "1.0.0",
+      "name": "Security Auditor",
+      "purpose": "Reviews your security posture and ranks what to fix first.",
+      "owner": "Security",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "security_auditor"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "fast",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 10
+      },
+      "tools": [
+        {
+          "name": "get_security_posture",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_list",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        },
+        {
+          "name": "get_incidents",
+          "access": "read"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "What are my most serious security issues?"
+      },
+      "digest": "sha256:55caa2c7a6a3f945f8598e8e7c56f8e140e879ad50849fc15c926e1fea1b19fd",
+      "identity": "spiffe://tcr/agent/security-auditor",
+      "eval_scenarios": 1
+    },
+    {
+      "id": "sre-orchestrator",
+      "version": "1.0.0",
+      "name": "SRE Orchestrator",
+      "purpose": "Investigates any problem and finds the cause. Runs every automatic investigation.",
+      "owner": "Platform SRE",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "agent-core",
+      "interface": "run",
+      "aliases": [
+        "sre_orchestrator"
+      ],
+      "scope": [
+        "tenant",
+        "platform"
+      ],
+      "autonomy": "propose",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use",
+          "long-context"
+        ]
+      },
+      "limits": {
+        "max_iterations": 20
+      },
+      "tools": [
+        {
+          "name": "get_cluster_health",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_cost",
+          "access": "read"
+        },
+        {
+          "name": "get_node_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_cluster_list",
+          "access": "read"
+        },
+        {
+          "name": "get_multi_cluster_overview",
+          "access": "read"
+        },
+        {
+          "name": "get_node_pools",
+          "access": "read"
+        },
+        {
+          "name": "get_workload_placement",
+          "access": "read"
+        },
+        {
+          "name": "get_consolidation_plan",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_status",
+          "access": "read"
+        },
+        {
+          "name": "get_resource_optimizer_status",
+          "access": "read"
+        },
+        {
+          "name": "get_optimization_report",
+          "access": "read"
+        },
+        {
+          "name": "get_pod_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_security_posture",
+          "access": "read"
+        },
+        {
+          "name": "get_pipeline_status",
+          "access": "read"
+        },
+        {
+          "name": "get_anomaly_events",
+          "access": "read"
+        },
+        {
+          "name": "get_scaling_forecasts",
+          "access": "read"
+        },
+        {
+          "name": "get_incidents",
+          "access": "read"
+        },
+        {
+          "name": "get_node_claims",
+          "access": "read"
+        },
+        {
+          "name": "get_scheduling_decisions",
+          "access": "read"
+        },
+        {
+          "name": "get_spot_market",
+          "access": "read"
+        },
+        {
+          "name": "get_alert_rules",
+          "access": "read"
+        },
+        {
+          "name": "execute_runbook",
+          "access": "change"
+        },
+        {
+          "name": "get_runbook_execution",
+          "access": "read"
+        },
+        {
+          "name": "generate_post_incident_report",
+          "access": "read"
+        },
+        {
+          "name": "drain_node_action",
+          "access": "change"
+        },
+        {
+          "name": "get_deployment_revisions",
+          "access": "read"
+        },
+        {
+          "name": "rollback_deployment",
+          "access": "change"
+        },
+        {
+          "name": "restart_deployment",
+          "access": "change"
+        },
+        {
+          "name": "get_load_test_analysis",
+          "access": "read"
+        },
+        {
+          "name": "get_app_profile",
+          "access": "read"
+        },
+        {
+          "name": "get_app_advice",
+          "access": "read"
+        },
+        {
+          "name": "get_app_live_metrics",
+          "access": "read"
+        },
+        {
+          "name": "get_resource_optimizer_recommendations",
+          "access": "read"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {
+        "example": "Why are pods restarting?"
+      },
+      "digest": "sha256:cead2027daa92f9e9bd82a8374cb5588276f70e6f5cc99ce423fa400e631ac02",
+      "identity": "spiffe://tcr/agent/sre-orchestrator",
+      "eval_scenarios": 4
+    },
+    {
+      "id": "support-assistant",
+      "version": "1.0.0",
+      "name": "Support Assistant",
+      "purpose": "Helps customers with support, billing and onboarding in the support chat.",
+      "owner": "Customer success",
+      "kind": "llm-agent",
+      "status": "draft",
+      "runtime": "kubeopera-web",
+      "interface": "chat",
+      "aliases": [
+        "support-chat"
+      ],
+      "scope": [
+        "tenant"
+      ],
+      "autonomy": "observe",
+      "model": {
+        "tier": "standard",
+        "needs": [
+          "tool-use"
+        ]
+      },
+      "limits": {
+        "max_iterations": 5
+      },
+      "tools": [
+        {
+          "name": "get_customer_cloudspace_status",
+          "access": "read"
+        },
+        {
+          "name": "search_platform_knowledge_base",
+          "access": "read"
+        },
+        {
+          "name": "get_active_platform_incidents",
+          "access": "read"
+        },
+        {
+          "name": "list_my_tickets",
+          "access": "read"
+        },
+        {
+          "name": "get_onboarding_checklist",
+          "access": "read"
+        },
+        {
+          "name": "get_pricing_and_plans",
+          "access": "read"
+        },
+        {
+          "name": "get_current_plan_usage",
+          "access": "read"
+        },
+        {
+          "name": "create_support_ticket",
+          "access": "side-effect"
+        },
+        {
+          "name": "request_plan_upgrade",
+          "access": "side-effect"
+        },
+        {
+          "name": "escalate_to_human",
+          "access": "side-effect"
+        }
+      ],
+      "delegates_to": [],
+      "evals": {
+        "min_score": 0.8
+      },
+      "ui": {},
+      "digest": "sha256:677e572b892a37fba1b3f139838ca05c9126f57aea7c1db698c4e6a48991c781",
+      "identity": "spiffe://tcr/agent/support-assistant",
+      "eval_scenarios": 0
+    }
+  ]
+}

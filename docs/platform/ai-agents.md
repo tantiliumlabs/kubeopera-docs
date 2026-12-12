@@ -111,7 +111,7 @@ POST /api/agents/runtime/api/v1/runs
 Content-Type: application/json
 
 {
-  "agent_type": "sre_orchestrator",
+  "agent_type": "sre-orchestrator",
   "cluster_id": "prod-us-east",
   "prompt": "Investigate why memory usage has been climbing for the last 2 hours"
 }

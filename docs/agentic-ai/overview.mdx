@@ -1,13 +1,14 @@
 ---
 sidebar_position: 1
-description: "Tantilium CloudRunner's seven AI agents, what each one does, and Agent Core, the engine they run on."
+description: "Tantilium CloudRunner's AI agents, what each one does, and Agent Core, the engine they run on."
 ---
 
 import AgentCoreDiagram from '@site/src/components/diagrams/AgentCoreDiagram';
+import { AgentOverviewTable } from '@site/src/components/AgentTable';
 
 # AI Agents
 
-Tantilium CloudRunner (TCR) has seven AI agents. They investigate problems on your clusters, explain the cause and recommend a fix. No change runs until a person approves it.
+Tantilium CloudRunner (TCR) has nine AI agents. Seven investigate problems on your clusters, explain the cause and recommend a fix. Two are assistants: the Platform Assistant answers questions in the chat sidebar, and the Support Assistant helps in support chat. No change runs until a person approves it.
 
 The agents run on **Agent Core**, TCR's agent engine. It works with Claude, OpenAI-compatible models and local models.
 
@@ -15,17 +16,9 @@ The agents run on **Agent Core**, TCR's agent engine. It works with Claude, Open
 
 ## The agents
 
-| Agent | Purpose | Proposes changes |
-| --- | --- | --- |
-| **SRE Orchestrator** | Investigates any problem across the platform. Runs every automatic investigation. | Yes |
-| **Incident Responder** | Triages incidents, finds the cause and drafts the post-incident review. | Yes |
-| **Node Operations** | Reviews node pools, pod placement, spot instances and consolidation. | Yes |
-| **Security Auditor** | Reviews security posture, findings and RBAC. | No |
-| **Cost Optimizer** | Finds idle capacity and overspend, and recommends rightsizing. | No |
-| **App Advisor** | Reviews an application's configuration and health. | No |
-| **Load Test Analyst** | Analyses load-test results to find performance bottlenecks and capacity limits. | No |
+<AgentOverviewTable />
 
-Each agent can use only the tools for its purpose. Tenant users can run agents only against their own vCluster.
+Each agent can use only the tools its definition lists. Tenant users can run agents only against their own vCluster, and only agents that work for tenants. Every agent has its own ID and version, and is listed in the [Agent Registry](./agent-registry.md).
 
 ## Where results appear
 
@@ -70,5 +63,6 @@ See [Policy and approvals](./policy-and-approvals.md).
 
 - **[From anomaly to approval](./pipeline.mdx)**: an automatic investigation, step by step.
 - **[Agent runtime](./agent-runtime.md)**: agents, tools, runs, models and configuration.
+- **[Agent Registry](./agent-registry.md)**: how each agent is defined, versioned and listed.
 - **[Policy and approvals](./policy-and-approvals.md)**: how changes are gated.
 - **[Your first AI investigation](../tutorials/ai-investigation.md)**: try it yourself.

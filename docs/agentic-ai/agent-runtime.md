@@ -3,6 +3,8 @@ sidebar_position: 4
 description: "The agent runtime: agents, tools, durable runs, tenant scoping, the chat, the model gateway, spend caps, API and configuration."
 ---
 
+import { AgentDefinitionTable } from '@site/src/components/AgentTable';
+
 # Agent Runtime
 
 **Service:** `agent-runtime` · **Port:** 8111 · **Database schema:** `agents`
@@ -21,15 +23,9 @@ Agents follow the **ReAct** loop: reason, call a tool, read the result, repeat.
 
 ## Agents
 
-| Agent (`agent_type`) | Model tier | Max iterations | Default autonomy | Tools |
-| --- | --- | --- | --- | --- |
-| `sre_orchestrator` | standard | 20 | propose | All |
-| `incident_responder` | standard | 15 | propose | Incidents, anomalies, cluster health, pod and node metrics, runbooks, post-incident reports, app versions, `drain_node_action`, `rollback_deployment`, `restart_deployment` |
-| `node_ops` | standard | 15 | propose | Node pools and claims, scheduling decisions, spot market, consolidation, placement, health, incidents, anomalies, `drain_node_action` |
-| `app_advisor` | standard | 12 | observe | App profile, advice and live metrics, health, pod metrics, anomalies |
-| `load_test_analyst` | standard | 10 | observe | Load-test analysis, optimization status, health, pod and node metrics, forecasts, anomalies |
-| `security_auditor` | fast | 10 | observe | Security posture, clusters, anomalies, incidents |
-| `cost_optimizer` | fast | 10 | observe | Cost, optimization report, scaling forecasts, clusters, multi-cluster overview |
+Each agent is defined in `agents/<id>/agent.yaml`, with its prompt and test scenarios beside it. Runs, approvals and usage record the agent's ID as `agent_type`. See [Agent Registry](./agent-registry.md).
+
+<AgentDefinitionTable />
 
 Autonomy decides whether an agent can propose changes; see [Policy and approvals](./policy-and-approvals.md).
 
@@ -96,7 +92,7 @@ A run is one agent working on one goal. It has an agent type, a scope, a trigger
 
 ### Automatic runs
 
-anomaly-detector posts high and critical anomalies to `POST /internal/v1/anomalies`. agent-runtime starts an `sre_orchestrator` run with `trigger: auto`, one per cluster or vCluster at a time. See [From anomaly to approval](./pipeline.mdx).
+anomaly-detector posts high and critical anomalies to `POST /internal/v1/anomalies`. agent-runtime starts an `sre-orchestrator` run with `trigger: auto`, one per cluster or vCluster at a time. See [From anomaly to approval](./pipeline.mdx).
 
 ## Tenant scoping
 

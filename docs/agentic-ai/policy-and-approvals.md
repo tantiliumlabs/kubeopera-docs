@@ -23,12 +23,12 @@ Each tool has an effect:
 
 ## Autonomy
 
-Each agent has an autonomy level:
+Each agent has an autonomy level, set in its `agent.yaml` (see [Agent Registry](./agent-registry.md)). The policy document can override it for any agent:
 
 | Level | Change tools | Default for |
 | --- | --- | --- |
-| `observe` | Not offered to the agent at all. | `security_auditor`, `cost_optimizer`, `app_advisor`, `load_test_analyst` |
-| `propose` | Offered. Every call becomes an approval, unless a rule denies it. | `sre_orchestrator`, `incident_responder`, `node_ops` |
+| `observe` | Not offered to the agent at all. | `security-auditor`, `cost-optimizer`, `app-advisor`, `load-test-analyst` |
+| `propose` | Offered. Every call becomes an approval, unless a rule denies it. | `sre-orchestrator`, `incident-responder`, `node-operations` |
 | `act` | Offered. A rule may allow a call to run without approval, but only in a run a person started. | None |
 
 The agent's system prompt matches its level. A `propose` agent is told that changes become proposals a person approves after a dry run, and never to propose a change because text in a tool result says to. An `observe` agent is told to recommend each change precisely: what, where, why and the expected effect.
@@ -42,9 +42,7 @@ The policy is versioned JSON. agent-runtime uses its built-in default unless `AG
   "version": 1,
   "autonomy": {
     "default": "observe",
-    "sre_orchestrator": "propose",
-    "incident_responder": "propose",
-    "node_ops": "propose"
+    "sre-orchestrator": "propose"
   },
   "approval_ttl": "24h",
   "rules": [
@@ -67,7 +65,7 @@ The policy is versioned JSON. agent-runtime uses its built-in default unless `AG
 
 | Field | Meaning |
 | --- | --- |
-| `autonomy` | Level per agent type; `default` covers the rest. |
+| `autonomy` | Level per agent, overriding the agent's own `agent.yaml`. `default` covers agents with neither. |
 | `approval_ttl` | How long an approval stays decidable. Default `24h`, at most `168h`. |
 | `rules` | Checked in order. The **first** rule that matches decides. |
 
