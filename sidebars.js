@@ -83,6 +83,7 @@ const sidebars = {
         'agentic-ai/pipeline',
         'agentic-ai/policy-and-approvals',
         'agentic-ai/agent-runtime',
+        'agentic-ai/agent-registry',
         'agentic-ai/observability',
       ],
     },

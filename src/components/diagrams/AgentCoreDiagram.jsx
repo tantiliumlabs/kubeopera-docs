@@ -163,7 +163,7 @@ export default function AgentCoreDiagram() {
     <div className={styles.root} onClick={() => setSelected(null)}>
       <div className={styles.header}>
         <p className={styles.title}>Agent Core and its agents</p>
-        <p className={styles.subtitle}>Seven agents on one engine.</p>
+        <p className={styles.subtitle}>The seven investigating agents on one engine.</p>
       </div>
 
       <div className={styles.tabs} role="tablist">
