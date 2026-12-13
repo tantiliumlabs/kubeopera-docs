@@ -2,7 +2,7 @@
   "agents": [
     {
       "id": "app-advisor",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "App Advisor",
       "purpose": "Reviews the health of your applications and recommends improvements.",
       "owner": "Platform SRE",
@@ -60,13 +60,13 @@
       "ui": {
         "example": "How healthy are my applications?"
       },
-      "digest": "sha256:2da2c5c644a68eec179ad32f0b8ed1bfd110f1cbe70c05e8b91b793eb18072f4",
+      "digest": "sha256:4c61b51947ae5ea40a4457a325cbac5cb0fa161d40b44e100c5f981672062a7f",
       "identity": "spiffe://tcr/agent/app-advisor",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "cost-optimizer",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Cost Optimizer",
       "purpose": "Finds idle capacity and overspend, and recommends rightsizing.",
       "owner": "FinOps",
@@ -120,13 +120,13 @@
       "ui": {
         "example": "Where can I cut costs this month?"
       },
-      "digest": "sha256:d76431bab99c7d5f3e678dff49f47259f6f879a81e8f9d60188f332062f8335e",
+      "digest": "sha256:b1a327a33aca2be5a374df589a1c0660c97ec1f419690346c39fc4ac6c744c61",
       "identity": "spiffe://tcr/agent/cost-optimizer",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "incident-responder",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Incident Responder",
       "purpose": "Triages open incidents, finds the cause and recommends the fix.",
       "owner": "Platform SRE",
@@ -209,13 +209,13 @@
       "ui": {
         "example": "Triage my open incidents and tell me what to fix first."
       },
-      "digest": "sha256:62d831933623272c364b583b14b27db05f001f03e9afa0822acaf44da7628b9a",
+      "digest": "sha256:0aebc4fd64831ecee4ec88ea7c4a6b840d468ae2db3d4f18fd320c03d5e1e127",
       "identity": "spiffe://tcr/agent/incident-responder",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "load-test-analyst",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Load Test Analyst",
       "purpose": "Analyses load-test results to find performance bottlenecks and capacity limits.",
       "owner": "Performance engineering",
@@ -276,13 +276,13 @@
       "ui": {
         "example": "What limited performance in the last load test?"
       },
-      "digest": "sha256:38786ca444f8fce12f564d63d0729cd628537570096527ec59a56fd1461b6d43",
+      "digest": "sha256:f9b521aab1a3ab2941e2b135f49afd5bd8d8c9b6d8fe78bc563971e4244cb7c0",
       "identity": "spiffe://tcr/agent/load-test-analyst",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "node-operations",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Node Operations",
       "purpose": "Reviews node pools, pod placement, spot instances and consolidation.",
       "owner": "Platform SRE",
@@ -356,9 +356,9 @@
       "ui": {
         "example": "Which nodes are underused, and which could be drained?"
       },
-      "digest": "sha256:49bf8fcdf505c09304a2fbfe511ba303b32d59a354ac1e4ed47b9d4e067e460e",
+      "digest": "sha256:da0a19201c91a2d9813196e812db5d5bae8f84870265784f2a4ae4acbc761946",
       "identity": "spiffe://tcr/agent/node-operations",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "platform-assistant",
@@ -521,7 +521,7 @@
     },
     {
       "id": "security-auditor",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Security Auditor",
       "purpose": "Reviews your security posture and ranks what to fix first.",
       "owner": "Security",
@@ -571,13 +571,13 @@
       "ui": {
         "example": "What are my most serious security issues?"
       },
-      "digest": "sha256:55caa2c7a6a3f945f8598e8e7c56f8e140e879ad50849fc15c926e1fea1b19fd",
+      "digest": "sha256:fba8956ceddea67a98cb6a0e87365e582ae4be24583b860d9485db50f9ed00c6",
       "identity": "spiffe://tcr/agent/security-auditor",
-      "eval_scenarios": 1
+      "eval_scenarios": 10
     },
     {
       "id": "sre-orchestrator",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "SRE Orchestrator",
       "purpose": "Investigates any problem and finds the cause. Runs every automatic investigation.",
       "owner": "Platform SRE",
@@ -744,9 +744,9 @@
       "ui": {
         "example": "Why are pods restarting?"
       },
-      "digest": "sha256:cead2027daa92f9e9bd82a8374cb5588276f70e6f5cc99ce423fa400e631ac02",
+      "digest": "sha256:1c72ff9a464d5fbf056635481604c0bebc00c74404186ee228a4ca06737cee59",
       "identity": "spiffe://tcr/agent/sre-orchestrator",
-      "eval_scenarios": 4
+      "eval_scenarios": 10
     },
     {
       "id": "support-assistant",
