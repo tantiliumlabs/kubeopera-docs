@@ -1,0 +1,25 @@
+# The docs site's pipeline, run by the platform's own build-service (Argo)
+# and shown in Symphony's Platform CI/CD.
+#
+# A push to main touching `paths` builds the site image with Kaniko (the
+# Docker build runs `npm run build`, so a broken site fails the build), scans
+# it with Trivy, pushes it to ghcr.io and deploys it to dev by pinning newTag
+# and digest in the platform's gitops overlay (the platform supplies the
+# gitops repository). It then waits for the Deployment to roll
+# out and reverts the pin if it fails. Pull requests from this repository's
+# branches run build and scan only; pull requests from forks are never built
+# internally.
+version: 1
+defaults:
+  branch: main
+  scan:
+    severity: CRITICAL
+    ignore_unfixed: true
+
+pipelines:
+  - name: kubeopera-docs
+    paths: [docs/**, src/**, static/**, public/**, nginx/**, docusaurus.config.js, sidebars.js, package.json, package-lock.json, dockerfile, .dockerignore]
+    dockerfile: dockerfile
+    image: ghcr.io/tantiliumlabs/kubeopera-docs
+    environments:
+      - {name: dev, path: fluxcd/apps/kubeopera-docs/overlays/development/kustomization.yaml, namespace: kubeopera-core, deployment: kubeopera-docs}
