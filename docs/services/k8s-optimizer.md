@@ -13,6 +13,8 @@ k8s-optimizer changes replica counts. Container requests are rightsized by [node
 
 ## How it works
 
+<Screenshot name="ai-optimizer" alt="The AI Resource Optimizer page" />
+
 1. **Collect**: gather per-workload CPU and memory usage from Prometheus and the Kubernetes API.
 2. **Learn**: train a RandomForest model per workload and resource once it has enough history (100 samples by default), and retrain as new data arrives. Models are saved, so they survive restarts.
 3. **Predict**: forecast each workload's utilization.

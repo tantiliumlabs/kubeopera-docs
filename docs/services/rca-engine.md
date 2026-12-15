@@ -9,6 +9,8 @@ import { EntityModel, StepFlow } from "@site/src/components/diagrams/Pictorial";
 
 **Service:** `rca-engine` · **Port:** 8103 · **Database schema:** `rca`
 
+<Screenshot name="incident-detail" alt="A root cause and its evidence on an incident" />
+
 rca-engine produces a **root-cause analysis** for an incident. It gathers the relevant signals in parallel (anomalies, log patterns, slow and failing traces, recent changes and the incident's own timeline), puts them in order, and asks Claude for a structured root-cause analysis with contributing factors, evidence and a confidence score.
 
 RCA reports appear on the incident, feed post-incident reviews, and are available to agents through the `get_rca_analysis` tool.

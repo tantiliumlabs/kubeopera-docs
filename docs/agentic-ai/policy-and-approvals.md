@@ -93,6 +93,8 @@ These rules are enforced in code, whatever the document says:
 
 ## An approval's life
 
+<Screenshot name="agent-approvals" alt="Approvals: changes waiting for a person" />
+
 <StepFlow
   title="An approval's life"
   sections={[{
@@ -126,6 +128,8 @@ A retried run doesn't create duplicates: proposals are unique per run, tool and 
 
 ### Approve
 
+<Screenshot name="approval-review" alt="The review shows the reason, the dry run and the exact payload" />
+
 `POST /api/v1/approvals/{id}/approve` carries the `payload_hash` the person reviewed. Before executing, agent-runtime checks that:
 
 1. The caller can see the approval. Staff see all approvals; tenant users only their own tenant's.
@@ -137,6 +141,8 @@ A retried run doesn't create duplicates: proposals are unique per run, tool and 
 It then claims the approval atomically, so only one approver can win, executes the stored payload, and records the result.
 
 ### Reject
+
+<Screenshot name="agent-actions" alt="Actions keeps every proposed change, the decision and the result" />
 
 `POST /api/v1/approvals/{id}/reject`, with an optional note. Nothing runs.
 

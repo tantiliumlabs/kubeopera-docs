@@ -21,6 +21,8 @@ TCR runs on AWS, Azure, Google Cloud, Oracle Cloud and your own infrastructure. 
 
 ## What it does
 
+<Screenshot name="dashboard" alt="The administrator dashboard: cluster health, open issues and utilization" />
+
 - **Cluster management.** Create, register and upgrade clusters on EKS, AKS, GKE, OKE or your own infrastructure. Give each team an isolated virtual cluster.
 - **Application delivery.** Describe an application (image or repository, ports, resources, scaling). TCR generates the Kubernetes manifests and deploys them through GitOps.
 - **Observability.** Health scores, metrics, logs, traces, SLOs and application performance, correlated per workload.

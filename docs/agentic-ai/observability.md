@@ -11,6 +11,8 @@ Staff see the health of the platform. Tenant users choose one of their vClusters
 
 ## What it shows
 
+<Screenshot name="agent-observability" alt="The Observability page" />
+
 | Measure | Meaning | Platform | Tenant vCluster |
 | --- | --- | --- | --- |
 | **Health score** | Overall health, from 0 to 100. | Yes | Yes |

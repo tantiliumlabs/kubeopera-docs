@@ -14,6 +14,8 @@ This guide covers two things:
 
 TCR collects cluster-level signals such as CPU, memory, restarts and pod status for every workload, and request rate, latency and errors at the ingress for every web app. For in-app detail, such as per-route metrics and traces, add the following.
 
+<Screenshot name="tenant-performance" alt="Performance: how the apps in one environment are running" />
+
 ### 1. Expose Prometheus metrics
 
 Serve metrics on a `/metrics` endpoint using a Prometheus client library for your language ([Go](https://github.com/prometheus/client_golang), [Python](https://github.com/prometheus/client_python), [Java](https://github.com/prometheus/client_java), [Node.js](https://github.com/siimon/prom-client)). At a minimum, record HTTP requests with the standard labels:
@@ -44,19 +46,27 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.monitoring:4317
 OTEL_SERVICE_NAME=payments-api
 ```
 
+<Screenshot name="tenant-traces" alt="Traces your services have sent" />
+
 Traces appear in **Monitoring → Traces**, and the service map shows how your services call each other.
 
 ### 3. Log to standard output
 
 Write logs to stdout/stderr, preferably as JSON with `level`, `msg` and a `trace_id`. TCR collects them with Loki; they appear on your app's **Logs** tab, and log patterns feed root-cause analysis.
 
+<Screenshot name="tenant-logs" alt="Searching the logs of every app in an environment" />
+
 ### Define SLOs
 
 Once your app exposes metrics, define service-level objectives in **Monitoring → SLOs**, for example *99.9% of checkout requests succeed over 30 days*. TCR tracks the error budget and burn rate and alerts before the budget runs out. See [SLOs and APM for your apps](./slos-and-apm.md).
 
+<Screenshot name="tenant-slos" alt="SLOs for each app" />
+
 ## Monitoring Tantilium CloudRunner itself {#monitoring-kubeopera-itself}
 
 TCR's services are monitored with the same tools as any workload: Prometheus, Grafana and Alertmanager, installed as part of every environment.
+
+<Screenshot name="performance" alt="Performance & Health: the control plane, nodes and pods" />
 
 ### Metrics
 
@@ -103,6 +113,8 @@ Alert rules are `PrometheusRule` resources in Git, evaluated by Prometheus and r
 - growing RabbitMQ queues or unroutable messages;
 - failed Flux reconciliations;
 - certificates close to expiry.
+
+<Screenshot name="tenant-alerts" alt="Alert rules and the channels that receive them" />
 
 Route alerts by severity to the channels your team uses, whether Slack, PagerDuty, Opsgenie or email, by editing the Alertmanager configuration in your environment:
 

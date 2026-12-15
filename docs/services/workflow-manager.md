@@ -18,6 +18,8 @@ workflow-manager is reached only through [kubeopera-api](./kubeopera-api.md#work
 
 ## Run tracking
 
+<Screenshot name="workflows" alt="Runs from every watched cluster" />
+
 ### Watching clusters
 
 workflow-manager reads the cluster list from kubeopera-api and runs one informer per cluster over Argo `Workflow` resources in every namespace. It uses its in-cluster identity on the host cluster and each registered cluster's kubeconfig elsewhere.
@@ -48,6 +50,8 @@ Actions go to the cluster that owns the run, and each is recorded with its actor
 | **Artifacts** | Streamed from object storage through workflow-manager after an access check. |
 
 ## Pipeline engine
+
+<Screenshot name="workflow-run" alt="A pipeline run's graph" />
 
 ### Tenant namespaces
 
@@ -141,6 +145,8 @@ Data pipelines live under `/data-pipelines` and ML pipelines under `/ml-pipeline
 | `GET` · `PUT` · `DELETE` | `/data-secrets[/{name}]` | The tenant's write-only secrets. |
 
 ### Models and tracking
+
+<Screenshot name="models" alt="The model registry" />
 
 | Method | Path | Description |
 | --- | --- | --- |

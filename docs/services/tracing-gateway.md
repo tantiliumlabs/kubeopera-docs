@@ -15,6 +15,8 @@ To send traces, instrument your apps with OpenTelemetry. See [Monitoring your ap
 
 ## Operations
 
+<Screenshot name="service-map" alt="The service map, built from recent traces" />
+
 | Operation | Returns |
 | --- | --- |
 | **Trace** | Every span of one request, with timings and errors. |
@@ -23,6 +25,8 @@ To send traces, instrument your apps with OpenTelemetry. See [Monitoring your ap
 | **Error traces** | Requests where any span failed. |
 
 ## Data model
+
+<Screenshot name="trace-detail" alt="A trace and its spans" />
 
 <EntityModel title="tracing-gateway data model" source={`
 Trace

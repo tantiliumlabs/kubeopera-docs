@@ -20,6 +20,8 @@ Each menu contains only the areas that role works in.
 
 ### Platform administrator navigation
 
+<Screenshot name="dashboard" alt="The administrator menu and dashboard" />
+
 <MenuMap title="Platform administrator menu" subtitle="Top-level sections in menu order. Each card lists the pages inside it." source={`
 Dashboards
 ├── Dashboard
@@ -77,6 +79,8 @@ Support
 ### Tenant navigation
 
 Tenant users do not see shared infrastructure, so the tenant menu has no Clusters, Nodes or platform Settings section.
+
+<Screenshot name="home" alt="The tenant menu and home page" />
 
 <MenuMap title="Tenant menu" subtitle="Top-level sections in menu order. Each card lists the pages inside it." source={`
 Dashboard
@@ -162,6 +166,8 @@ An AI assistant is available from every page. It answers questions in plain lang
 - find anomalies, forecasts and incidents;
 - read the AI agents' investigations, recommendations and approvals;
 - check the AI Optimizer's status and reports.
+
+<Screenshot name="ai-chat" alt="AI Chat, open next to the dashboard" />
 
 The chat is limited to your role. Tenant users get tools scoped to their own organization and applications, such as their apps' profiles and AI advice, and never see other tenants' data.
 

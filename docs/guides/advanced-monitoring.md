@@ -35,6 +35,8 @@ fi
 
 TCR runs an OpenTelemetry collector that forwards to Jaeger. Point your apps' OTLP exporter at it (see [Monitoring your applications](./monitoring.md#2-send-traces)) and their traces appear in tracing-gateway, the Traces page and AI investigations.
 
+<Screenshot name="trace-detail" alt="One request followed across four services" />
+
 ## Next steps
 
 - **[Dashboards reference](./advanced-dashboards.md)**: the same data in the UI.

@@ -13,6 +13,8 @@ The sample app is [podinfo](https://github.com/stefanprodan/podinfo), a small we
 
 ## Step 1: Open the Deploy Application wizard
 
+<Screenshot name="new-app" alt="The wizard's first step" />
+
 1. In the sidebar, open **Resources → Workloads**.
 2. Make sure your CloudSpace is selected in the top bar.
 3. Select **Deploy Application**.
@@ -57,6 +59,8 @@ Open **Workloads → hello**. The page shows:
 - **Events**: what Kubernetes has done with your app.
 - **Metrics and cost**: resource use and what the app costs.
 
+<Screenshot name="app-detail" alt="The app's management page" />
+
 ## Step 5: Change the configuration
 
 Set a custom message:
@@ -79,6 +83,8 @@ Introduce a deliberate error:
 2. The app becomes unhealthy on the Workloads page, and the AI Advisor flags it.
 3. Open **Deployment History**. Every revision is listed with what changed.
 4. Select the previous revision and choose **Roll back**.
+
+<Screenshot name="deploys" alt="Deploy History records each change and rollback" />
 
 TCR restores the previous configuration through Git. Your app is healthy again in seconds.
 

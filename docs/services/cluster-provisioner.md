@@ -9,6 +9,8 @@ import { StepFlow } from "@site/src/components/diagrams/Pictorial";
 
 **Service:** `cluster-provisioner` · **Namespace:** `kubeopera-core` · **Jobs run in:** `kubeopera-provisioning`
 
+<Screenshot name="clusters" alt="Clusters on the Cluster Management page" />
+
 cluster-provisioner turns a **Create New** request from [Cluster Management](../platform/clusters.md#create-a-new-cluster) into a cluster in your cloud account. It generates a Terraform configuration for the request, runs it as a Kubernetes Job, and returns a kubeconfig. [host-cluster-controller](./host-cluster-controller.md) calls it; users do not call it directly.
 
 It is an HTTP service rather than an operator, because a Terraform apply takes 10 to 40 minutes and suits a start-and-poll job better than a reconcile loop.

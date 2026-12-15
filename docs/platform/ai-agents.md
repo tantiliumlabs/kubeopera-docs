@@ -24,6 +24,8 @@ Every screen calls [agent-runtime](../agentic-ai/agent-runtime.md) through the d
 
 Choose an agent and ask it to look into something. The screen refreshes every 30 seconds.
 
+<Screenshot name="agents" alt="Choosing an agent" />
+
 - **Counters:** runs in progress, changes waiting for approval, and recent automatic investigations.
 - **Agents:** one card each, with its purpose and latest run. Agents that can propose changes are listed apart from those that only advise.
 - **Services behind the agents** (staff only): whether Agent Core and the telemetry collector are running.
@@ -31,6 +33,8 @@ Choose an agent and ask it to look into something. The screen refreshes every 30
 ## Analysis
 
 Automatic investigations: one row for each run agent-runtime started for a high or critical anomaly. Any change a run proposes waits in [Approvals](#approvals).
+
+<Screenshot name="agent-analysis" alt="Automatic investigations and what triggered them" />
 
 **Where the data comes from:** `GET /api/v1/runs?trigger=auto`, the newest 50 automatic runs. Tenant users choose a vCluster with the vCluster selector, and the list is filtered to it (`&cluster_id={vCluster namespace}`). Staff see every automatic run, platform and tenant.
 
@@ -52,6 +56,8 @@ With no runs you see *"No automatic investigations yet. One starts when a high o
 ## Recommendations
 
 What automatic investigations concluded, and the changes they proposed that are waiting for a person.
+
+<Screenshot name="agent-recommendations" alt="What the investigations found and recommend" />
 
 **Where the data comes from:** two requests in parallel:
 
@@ -81,9 +87,13 @@ Every proposed change, from automatic and manual runs. Each approval shows:
 
 **Approve** sends back the hash of the payload you saw, so agent-runtime executes exactly that and nothing else. **Reject** takes an optional note. See [Policy and approvals](../agentic-ai/policy-and-approvals.md) for the checks behind each decision.
 
+<Screenshot name="agent-approvals" alt="Proposed changes waiting for approval" />
+
 ## Runs
 
 The list of runs, with agent type, scope, status, trigger (manual or automatic), duration and start time.
+
+<Screenshot name="agent-runs" alt="Every run, manual and automatic" />
 
 ### Start a run
 
@@ -130,6 +140,8 @@ The run view streams the agent's work as it happens:
 - **Retry**: the run is being retried after a temporary failure.
 - **Output**: the agent's answer, written as it goes.
 
+<Screenshot name="agent-run" alt="The request, the answer and each tool call" />
+
 When the stream ends, the page reloads the run for its final status, tokens, cost and model. The run continues on the server if you close the page, and its full history is kept.
 
 ### How streaming works
@@ -153,9 +165,13 @@ The stream ends with `done` or `error`. The token is passed as a query parameter
 
 Spend on AI by tenant, agent, model and day, from every model call agent-runtime metered. Staff also set monthly **spend caps** in the staff console's AI Spend page. See [Metering and spend caps](../agentic-ai/agent-runtime.md#metering-and-spend-caps).
 
+<Screenshot name="agent-usage" alt="AI spend by tenant" />
+
 ## Chat sidebar
 
 Ask questions about your clusters or apps from any page. Answers stream as they are written, with each tool the assistant uses shown inline. The chat never changes anything. Staff can use the read-only platform tools; tenant users can ask about their apps' profile, advice and live metrics.
+
+<Screenshot name="ai-chat" alt="The chat sidebar opens on any page" />
 
 ## Next steps
 

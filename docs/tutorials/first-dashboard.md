@@ -13,6 +13,8 @@ This tutorial covers signing in to Tantilium CloudRunner (TCR), the dashboard la
 
 Open your TCR address and sign in with your email and password, or with Google, GitHub or your organization's single sign-on.
 
+<Screenshot name="sign-in" alt="The sign-in page" />
+
 Where you land depends on your role:
 
 | You are… | You land on | What it's for |
@@ -45,11 +47,15 @@ On `/dashboard`, start with the **Cluster overview** cards:
 3. **CPU** and **Memory**, which show how much headroom you have.
 4. **Monthly Cost**: your cluster's projected spend.
 
+<Screenshot name="dashboard" alt="The administrator dashboard" />
+
 Scroll to **Active health issues**. Each card shows the problem, where it is and, where possible, the fix.
 
 The **Resource utilization** charts show trends. Investigate a metric that rises steadily before it becomes an incident.
 
 ### If you're a tenant user: explore your workspace
+
+<Screenshot name="home" alt="The tenant home page" />
 
 `/home` shows:
 
@@ -65,6 +71,8 @@ Open **AI Chat** and try:
 - *"Summarize the health of this cluster."*
 - *"What's using the most CPU right now?"*
 - *"Is anything costing more than it should?"*
+
+<Screenshot name="ai-chat" alt="The AI chat sidebar" />
 
 The assistant's tool calls show the live data it gathers.
 

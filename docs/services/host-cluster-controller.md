@@ -7,6 +7,8 @@ description: "host-cluster-controller: the operator behind Cluster Management th
 
 **Component:** `host-cluster-controller` (Kubernetes operator) · **Namespace:** `kubeopera-system`
 
+<Screenshot name="clusters" alt="Host and connected clusters" />
+
 host-cluster-controller is the operator behind [Cluster Management](../platform/clusters.md). For every `HostCluster` resource it validates access to a connected cluster or requests a new one, installs Flux, requests a GitOps environment for the cluster, and points Flux at it. The result is a cluster running Tantilium CloudRunner (TCR), managed from Git.
 
 It follows the same pattern as [tenant-controller](./tenant-controller.md): the resource's status is a state machine, and long-running work is delegated to dedicated services.

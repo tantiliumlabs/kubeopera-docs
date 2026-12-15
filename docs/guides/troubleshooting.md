@@ -48,6 +48,8 @@ kubectl get ingress -n kubeopera-core
 
 ## Signing in
 
+<Screenshot name="sign-in" alt="The sign-in page" />
+
 ### "Invalid credentials" for a user who is sure of their password
 
 - They may be required to sign in with SSO. Check **Settings → Single Sign-On** for their organization.
@@ -58,6 +60,8 @@ kubectl get ingress -n kubeopera-core
 The user's role does not include the permission the page needs. Check their roles in **Settings → Users**. For tenant users, confirm they belong to the right tenant.
 
 ## Apps and deployments
+
+<Screenshot name="app-detail" alt="An app's status, error rate and pods on its management page" />
 
 ### An app is stuck in "Syncing"
 
@@ -85,6 +89,8 @@ Git is the source of truth, and Flux reverts manual changes. Make the change in 
 
 ## CloudSpaces
 
+<Screenshot name="vcluster-detail" alt="An environment's live status, apps and Kubernetes resources" />
+
 ### A CloudSpace is stuck in "Provisioning" or shows "Failed"
 
 **Check** the reason on the CloudSpace page, or:
@@ -110,6 +116,8 @@ The dashboard calls only allowlisted service hostnames. For a service under a cu
 
 ## The AI pipeline
 
+<Screenshot name="agent-analysis" alt="Automatic investigations appear under Analysis" />
+
 ### No investigations or recommendations are appearing
 
 - Check that agent-runtime is healthy on `/agents`.
@@ -129,6 +137,8 @@ The dashboard calls only allowlisted service hostnames. For a service under a cu
 RabbitMQ topic exchanges route by routing key. Check the **Message bus** dashboard in Grafana for unroutable messages, and compare the publisher's routing key with the consumer's binding pattern.
 
 ## Nodes and clusters
+
+<Screenshot name="nodes" alt="A cordoned node is flagged in the node list" />
 
 ### A node is Ready but `SchedulingDisabled`
 

@@ -16,6 +16,8 @@ An SLO (service level objective) is a target for an app, measured over a period.
 | **Availability** | 99.5% of requests succeed, over 30 days | A server error (5xx) |
 | **Speed** | 95% of requests are answered within 500 ms, over 30 days | A slower answer |
 
+<Screenshot name="tenant-slos" alt="The SLO list, with the error budget left for each app" />
+
 Either can be changed or deleted, and **New SLO** adds more. Choose the app, availability or speed, a target between 90% and 99.99%, and a period of 7, 28 or 30 days. The form shows what the target allows. For example, 99.5% over 30 days allows about 3.6 hours of complete failure.
 
 Speed thresholds round up to the steps response times are recorded in: 5, 10, 25, 50, 100, 250 or 500 ms, then 1, 2.5, 5 or 10 s.
@@ -57,6 +59,8 @@ The APM page lists every web app in the selected environment with:
 - **p95 response:** 95% of requests are answered at least this fast.
 - **Server errors:** the share of 5xx responses.
 - **Apdex:** a 0 to 1 score. Answers within 500 ms satisfy, up to four times that are tolerated, and slower ones frustrate.
+
+<Screenshot name="tenant-apm" alt="APM: traffic, response times and errors for each app" />
 
 Select an app for p50, p95 and p99 response times, traffic and errors over 1 hour to 7 days, with deploys marked on the charts. Below the charts:
 

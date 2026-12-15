@@ -9,6 +9,8 @@ The Incidents page (`/incidents`) is where incidents are triaged and resolved. I
 
 ## Layout
 
+<Screenshot name="incidents" alt="Incident Response: the list on the left, the selected incident on the right" />
+
 - **Left:** the incident list, with status and severity filters and search.
 - **Right:** the selected incident, with its overview, timeline, runbooks, actions and review.
 
@@ -35,6 +37,8 @@ Each row shows:
 The incident manager groups events with the same **cluster, category and namespace** within a **five-minute window** into one incident. Ten pod crashes in three minutes in the `payments` namespace become one incident with ten source events, and one notification.
 
 ## Incident detail
+
+<Screenshot name="incident-detail" alt="An incident as a tenant user sees it, with the cause and a proposed fix" />
 
 ### Overview
 

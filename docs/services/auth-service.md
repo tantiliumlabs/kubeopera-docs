@@ -11,6 +11,8 @@ auth-service is Tantilium CloudRunner's identity provider. It signs people in, i
 
 ## Capabilities
 
+<Screenshot name="users" alt="Users and their roles in Settings" />
+
 | Capability | Description |
 | --- | --- |
 | **Sign-in** | Email and password with verification, password reset and TOTP multi-factor authentication. |
@@ -29,6 +31,8 @@ A successful sign-in returns:
 
 - an **access token**: a short-lived JWT, signed with an asymmetric key, carrying the user's ID, `user_type`, `tenant_id` and roles;
 - a **refresh token**, which the dashboard uses to get new access tokens in the background.
+
+<Screenshot name="sign-in" alt="The sign-in page" />
 
 auth-service publishes its public keys at `/.well-known/jwks.json`. Services validate access tokens locally against those keys, so no service calls auth-service on every request and no service holds a key that can sign tokens. To **rotate** keys without signing anyone out, add the new key, switch signing to it, and remove the old key once its tokens have expired.
 
@@ -58,6 +62,8 @@ Every AI feature in TCR (agents, recommendations, the Optimizer, the App Advisor
 1. If the tenant has configured **their own key**, use it (unmetered by TCR).
 2. Otherwise, if the platform **host key** is configured and shared, use it, metered against the tenant's quota.
 3. Otherwise, report that no key is available.
+
+<Screenshot name="ai-provider" alt="The shared provider key and its quotas" />
 
 This covers an enterprise running TCR for internal teams (one shared host key with per-team quotas) and a SaaS provider whose customers each bring their own key.
 
