@@ -11,6 +11,8 @@ build-service turns a **Git repository into a container image** and powers deplo
 
 ## How a build runs
 
+<Screenshot name="pipeline-run" alt="A build's stages on the Pipelines page" />
+
 1. **A Kaniko Job starts** in the host cluster's dedicated `kubeopera-builds` namespace. Builds run centrally, so tenant vClusters do not need permission to run privileged build pods, and build capacity is managed in one place.
 2. **The repository is cloned**, using a short-lived token for private repositories (or the stored credential of a [build configuration](#build-on-push)).
 3. **Kaniko builds the image** from your Dockerfile and build context, without needing a Docker daemon.

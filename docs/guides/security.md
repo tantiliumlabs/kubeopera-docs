@@ -9,6 +9,8 @@ This guide describes Tantilium CloudRunner's security model: how people and serv
 
 ## Authentication
 
+<Screenshot name="sign-in" alt="The sign-in page" />
+
 ### Users
 
 [auth-service](../services/auth-service.md) is Tantilium CloudRunner's identity provider. Users can sign in with:
@@ -56,6 +58,8 @@ Permissions are grouped into roles and assigned to users and groups:
 | **Developer** | Tenant | Deploy and manage apps, pipelines and CloudSpaces. |
 | **Viewer** | Tenant | Read-only access to the tenant's resources. |
 
+<Screenshot name="permissions" alt="Granting permissions to a role in Settings" />
+
 Create custom roles in **Settings → Permissions** by combining individual permissions, for example a *Responder* role that can approve actions and manage incidents but not deploy.
 
 Write actions such as approving actions, rolling back, draining nodes and approving scaling decisions require explicit permissions. Members of a tenant can read its workflow runs, pipelines and models; every change needs its own permission:
@@ -79,6 +83,8 @@ Tenant data is isolated at every layer:
 - **AI**: tools re-check that each requested resource belongs to the caller's tenant, and each tenant has its own App Advisor.
 
 ## Protecting the platform
+
+<Screenshot name="security" alt="The Security Posture dashboard" />
 
 ### The dashboard's API gateway
 

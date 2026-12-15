@@ -7,6 +7,8 @@ description: Track CI/CD runs from GitHub, GitLab or any CI system, stage by sta
 
 The Pipelines page (`/pipelines`) shows CI activity for your repositories from GitHub Actions, GitLab CI or any other CI system. Your CI reports to Tantilium CloudRunner (TCR), and TCR shows each run, stage by stage, next to the apps it deploys.
 
+<Screenshot name="pipelines" alt="The CI/CD Pipelines page" />
+
 Pipelines are private to your tenant. TCR identifies your tenant from your session; no other tenant can read or write your pipelines.
 
 ## How pipelines are created
@@ -80,6 +82,8 @@ Reporting the same stage name again updates that stage, so you can send `running
 ### Runs and run detail
 
 Select a run on the left to see its detail on the right. The detail view has a **timeline**: one bar per stage, positioned by start and end time and colored by status. Failed stages show their error message, log excerpt and a link to the full log.
+
+<Screenshot name="pipeline-run" alt="A run waiting for approval before production" />
 
 ## Builds from source
 

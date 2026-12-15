@@ -35,6 +35,8 @@ The web dashboard, built with the Next.js App Router, TypeScript and Tailwind CS
 - **Nodes**: nodes, node groups and Karpenter node pools, with the autopilot feed and savings.
 - **AI Chat**: a streaming assistant that can query every service.
 
+<Screenshot name="dashboard" alt="The administrator dashboard" />
+
 Every backend call goes through the dashboard's server-side API routes (`/api/*`), which authenticate the caller, enforce the service allowlist and forward to the right microservice. See [Architecture](../platform/system-architecture.mdx#2-api-gateway).
 
 ## Platform services
@@ -78,6 +80,8 @@ A Redis-backed cache for frequently read data, which reduces load on PostgreSQL.
 
 ## Automation services
 
+<Screenshot name="analytics" alt="Forecasts from the predictive scaler, on the Analytics page" />
+
 ### CI/CD gateway
 
 Receives GitHub and GitLab webhooks (verified with HMAC-SHA256), records pipelines, runs and stages, and publishes pipeline events to `cicd.events` for other services to react to. → [CI/CD gateway](../services/cicd-gateway.md)
@@ -104,6 +108,8 @@ Manages incidents from detection to resolution:
 
 ## Application delivery
 
+<Screenshot name="apps" alt="Apps on the Workloads page" />
+
 ### App service
 
 The manifest generator. Given an app definition (name, image, ports, resources, autoscaling, ingress), it produces Kubernetes manifests. → [App lifecycle](../services/app-lifecycle.mdx)
@@ -117,6 +123,8 @@ The operator that reconciles `KubeOperaApp` resources: it resolves the tenant's 
 Builds container images from a Git repository with Kaniko, so apps can be deployed from source code. → [build-service](../services/build-service.md)
 
 ## Workflows and pipelines
+
+<Screenshot name="workflows" alt="Workflow runs across clusters" />
 
 ### workflow-manager
 
@@ -137,6 +145,8 @@ Tenants' pipelines run on a dedicated Argo Workflows controller on the host clus
 
 TCR has nine AI agents, each with a specific purpose and its own ID and version, listed in the Agent Registry. They run on **Agent Core** (the agent-runtime service), which works with Claude, OpenAI-compatible models and local models. → [AI Agents](../agentic-ai/overview.mdx)
 
+<Screenshot name="agents" alt="The AI Agents page" />
+
 The **SRE Orchestrator** runs end-to-end investigations with access to every tool. The others each cover one area: the **Security Auditor** looks at posture, findings and RBAC; the **Cost Optimizer** at spend, waste and right-sizing; the **Incident Responder** triages and remediates incidents; the **App Advisor** reviews one application against best practices; the **Load Test Analyst** finds performance bottlenecks in load-test results; and **Node Operations** handles node pools, capacity and consolidation.
 
 When k8s-monitor detects a high or critical anomaly, anomaly-detector hands it to agent-runtime, which starts an SRE Orchestrator investigation automatically. → [From anomaly to approval](../agentic-ai/pipeline.mdx)
@@ -148,6 +158,8 @@ Every tool call is streamed to the UI and stored, so each run has a complete, re
 ## Observability services
 
 Four services give the rest of TCR one interface to telemetry. **log-gateway** translates service and namespace queries into LogQL and returns log lines and extracted patterns from Loki. **slo-manager** stores SLO definitions, evaluates them against Prometheus, and reports error budget and burn rate. **apm-gateway** serves per-service request rate, p99 latency and error rate from Prometheus, and **tracing-gateway** serves trace detail, service dependency maps and slow or failing trace search from Jaeger.
+
+<Screenshot name="traces" alt="Searching traces" />
 
 Two services build on them. **rca-engine** gathers anomalies, logs and incidents in parallel and asks Claude for a structured root cause, with contributing factors and a confidence score. The **Optimizer** (kubeopera-ai) continuously assesses cluster health, offers on-demand optimization and load-test analysis, and publishes degradation signals to `k8s.anomalies` for the anomaly detector.
 

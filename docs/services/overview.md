@@ -7,6 +7,8 @@ description: "How Tantilium CloudRunner's backend services are built and connect
 
 Tantilium CloudRunner's backend is a set of Go services. Each owns one domain, its own database schema and its own API, and they communicate through REST calls and RabbitMQ events. This page lists the services, their shared conventions, and the events they exchange.
 
+<Screenshot name="dashboard" alt="The dashboard brings the services together" />
+
 ## Service catalog
 
 | Group | Service | Port | What it does |

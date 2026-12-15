@@ -13,6 +13,8 @@ Each tenant has a dedicated App Advisor inside its vCluster, deployed by [adviso
 
 ## Capabilities
 
+<Screenshot name="app-detail" alt="The AI Advisor tab is on each app's management page" />
+
 | Capability | Description |
 | --- | --- |
 | **Discovery** | Every 10 minutes, and on demand, finds the apps in the vCluster and builds a profile for each. |

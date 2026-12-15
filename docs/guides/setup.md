@@ -164,6 +164,8 @@ The generator (`gitops-scaffolder`, driven by host-cluster-controller) runs in t
 
 ## Verifying an environment
 
+<Screenshot name="dashboard" alt="The dashboard of a healthy environment" />
+
 ```bash
 flux get kustomizations        # has Flux applied the latest commit?
 flux get sources git           # can Flux reach the repository?

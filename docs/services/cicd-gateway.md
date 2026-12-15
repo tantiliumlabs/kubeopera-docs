@@ -9,6 +9,8 @@ import { EntityModel } from "@site/src/components/diagrams/Pictorial";
 
 **Service:** `cicd-gateway` · **Port:** 8087 · **Database schema:** `cicd`
 
+<Screenshot name="pipelines" alt="The CI/CD Pipelines page" />
+
 cicd-gateway connects your CI systems to Tantilium CloudRunner (TCR). It receives webhooks from GitHub and GitLab and direct reports from any CI tool, stores every pipeline run with its stages, and publishes CI/CD events that other services use to link problems to the changes that caused them.
 
 For the user's view, see [Pipelines](../platform/pipelines.md).
@@ -34,6 +36,8 @@ StageRun
 `} />
 
 ## Ingesting runs
+
+<Screenshot name="pipeline-run" alt="A run and its stages" />
 
 ### Webhooks
 

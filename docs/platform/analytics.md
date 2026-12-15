@@ -20,6 +20,8 @@ Filters at the top of the page narrow all sections by **cluster**, **namespace**
 
 Each workload with enough history has a forecast card: a line for expected load and a shaded band for the 95% confidence range.
 
+<Screenshot name="analytics" alt="Forecasts for each workload, with the predicted range" />
+
 ### How forecasting works
 
 The predictive scaler uses **Holt's linear trend method** (double exponential smoothing). It tracks the metric's current **level** and **trend** and projects them forward:
@@ -37,6 +39,8 @@ Forecast: ŷ(t+h) = L(t) + h·T(t)          (h steps ahead)
 ## Anomalies
 
 A table of anomalies detected across your clusters, newest first.
+
+<Screenshot name="analytics-anomalies" alt="The Anomalies tab" />
 
 | Column | Description |
 | --- | --- |
@@ -60,6 +64,8 @@ When a forecast shows a workload needs more or less capacity, the predictive sca
 - the status: pending, approved, applied or rejected.
 
 **Approve** applies the recommendation: if the workload has a HorizontalPodAutoscaler, Tantilium CloudRunner (TCR) raises its minimum replicas so the HPA and the forecast work together; otherwise it scales the Deployment directly. **Reject** records the rejection and leaves the cluster unchanged. Both actions are recorded with the user who took them.
+
+<Screenshot name="analytics-decisions" alt="Scaling decisions waiting for approval" />
 
 The **Cost Optimizer** agent can review pending decisions with the `get_scaling_forecasts` tool and recommend which to approve. Only a person approves or rejects them.
 

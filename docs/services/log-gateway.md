@@ -7,6 +7,8 @@ description: "log-gateway: search logs, extract patterns and fetch context by se
 
 **Service:** `log-gateway` · **Port:** 8099
 
+<Screenshot name="tenant-logs" alt="The Logs page" />
+
 log-gateway is the log read API for the dashboard, AI agents and the RCA engine. Callers ask for logs by **service**, **namespace** and **time range**; log-gateway builds the LogQL, queries [Loki](https://grafana.com/oss/loki/) and returns normalized results. It stores nothing.
 
 ## Operations

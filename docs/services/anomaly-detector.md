@@ -15,6 +15,8 @@ See [From anomaly to approval](../agentic-ai/pipeline.mdx) for the whole path.
 
 ## How it works
 
+<Screenshot name="analytics-anomalies" alt="Detected anomalies on the Analytics page" />
+
 1. It consumes the queue `anomaly-detector.events`, bound to the `k8s.anomalies` topic exchange with `anomaly.#`. A message that fails to process is requeued once.
 2. It stores the anomaly.
 3. It picks a **suggested action**. The agent receives it as a hint only:

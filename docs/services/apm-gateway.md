@@ -7,6 +7,8 @@ description: "apm-gateway: request rate, latency and errors for every ingress on
 
 **Service:** `apm-gateway` · **Port:** 8101 · **Access:** platform staff (`super_admin`) only
 
+<Screenshot name="apm" alt="Platform APM, the dashboard page this service feeds" />
+
 apm-gateway serves platform-wide request figures from **ingress-nginx's metrics**: traffic, latency and server errors for every ingress, and the slowest and most failing routes. Apps need no instrumentation. It stores nothing.
 
 Tenants' APM for their own apps comes from kubeopera-api (`/cloudspaces/{id}/monitoring/apm/...`), scoped to the tenant (see [SLOs and APM for your apps](../guides/slos-and-apm.md)).

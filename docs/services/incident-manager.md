@@ -9,6 +9,8 @@ import { EntityModel } from "@site/src/components/diagrams/Pictorial";
 
 **Service:** `incident-manager` · **Port:** 8090 · **Database schema:** `incidents`
 
+<Screenshot name="incidents" alt="The Incident Response page" />
+
 incident-manager handles incidents from the first signal to the post-incident review. It groups anomalies, security findings and failed deploys into **incidents**, runs **runbooks**, sends **notifications**, and tracks recovery times.
 
 For the user's view, see [Incidents](../platform/incidents.md).

@@ -15,6 +15,8 @@ app-controller is the Kubernetes operator that turns a **`KubeOperaApp`** resour
 
 Every tenant vCluster runs Flux, so apps use the same delivery mechanism as the rest of the platform. Each app's desired state has a reviewable history in Git, a rollback is a return to an earlier commit, and the cluster continuously converges to the recorded state.
 
+<Screenshot name="apps" alt="Apps the controller manages, on the Workloads page" />
+
 ## The KubeOperaApp resource
 
 ```yaml

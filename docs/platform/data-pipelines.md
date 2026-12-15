@@ -10,6 +10,8 @@ A data pipeline extracts data from a source, validates it, transforms it and loa
 
 A pipeline is a set of steps. Each step runs a container image of your choice, with its own command, arguments, and environment, and can depend on other steps. Steps with no dependency between them run in parallel, and each step starts as soon as everything it waits on has finished.
 
+<Screenshot name="data-pipelines" alt="The Data Pipelines page" />
+
 For example, the wizard's starter pipeline has four steps: `extract` pulls orders from a source system, `validate-schema` checks them, `transform` aggregates them, and `load-warehouse` writes the result.
 
 **Passing data between steps.** Steps exchange data through artifacts. A step declares the files or directories it produces as named outputs, and a downstream step requests one and sets where to mount it. TCR stores every artifact in your tenant's area of object storage and delivers it to the next container, so steps do not share a disk or need storage locations.
@@ -42,6 +44,8 @@ Pipelines are never edited in place. Every save, whether from the wizard, the YA
 ## When pipelines run
 
 **On demand or on a schedule.** Use **Run now**, optionally overriding parameters. For a schedule, set a cron expression and a timezone, and choose what happens if a run is still in progress when the next is due: skip the new one, replace the old one, or allow both. Schedules can be paused and resumed.
+
+<Screenshot name="workflow-run" alt="A pipeline run, step by step" />
 
 **On events.** A pipeline can start from an event:
 

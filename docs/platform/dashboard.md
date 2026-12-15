@@ -7,6 +7,8 @@ description: Read your cluster's health, utilization, cost and observability sig
 
 The Dashboard (`/dashboard`) is the first page a platform administrator sees after signing in. It shows whether the cluster is healthy and, if not, where the problem is. Tenant users start on their own home page (`/home`), described in [Your Dashboard](../tutorials/first-dashboard.md).
 
+<Screenshot name="dashboard" alt="The Dashboard" />
+
 The page has four sections, refreshed together every 60 seconds.
 
 ## Cluster overview

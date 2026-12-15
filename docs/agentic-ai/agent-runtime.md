@@ -77,6 +77,8 @@ External MCP servers listed in `MCP_SERVERS` add their **read-only** tools to pl
 
 A run is one agent working on one goal. It has an agent type, a scope, a trigger (`manual` or `auto`), a prompt, a status, a summary, token counts, cost and the model that answered.
 
+<Screenshot name="agent-runs" alt="Agent Runs: each run with its trigger, status and duration" />
+
 ### Durable execution
 
 - Creating a run inserts the run and a job on the `agent_runs` queue in Postgres in **one transaction**, so a run is never lost between the two. The queue uses [River](https://riverqueue.com).
@@ -87,6 +89,8 @@ A run is one agent working on one goal. It has an agent type, a scope, a trigger
 - Status is `pending`, `running`, `completed` or `failed`. A failed run's summary starts with `failed:`.
 
 ### Streaming
+
+<Screenshot name="agent-run" alt="A run's detail page, with the answer and the tools the agent called" />
 
 `GET /api/v1/runs/{id}/stream` is a Server-Sent Events stream of `thinking`, `text`, `tool_call`, `tool_result`, `tool_error` and `retry` events, ending with `done` or `error`. Clients that connect late receive the stored events first, and any number of clients can watch one run. Browsers pass the token as `?token=`, because EventSource can't set headers.
 
@@ -104,6 +108,8 @@ A run with a `target_namespace` (a tenant vCluster's host namespace) is a **tena
 - A tenant run's model calls use the tenant's AI credential and count against the tenant's cap.
 
 ## Chat
+
+<Screenshot name="ai-chat" alt="The AI chat sidebar, open next to the dashboard" />
 
 `POST /api/v1/chat` answers questions in the dashboard's chat sidebar. It streams newline-delimited JSON events (`text`, `tool_start`, `tool_end`, then `done` or `error`). It uses the standard tier, at most 8 model turns per answer, and **never** has change tools. Staff get the read-only catalogue; tenant users get the three app tools, called with their own token.
 
@@ -127,6 +133,8 @@ Every model call goes through the **model gateway**. An agent requests a tier, a
 - **AI credentials:** for Anthropic, each run uses its tenant's own key if one is configured, or else the platform key within the tenant's quota. agent-runtime asks auth-service for it on every run.
 
 ## Metering and spend caps
+
+<Screenshot name="agent-usage" alt="AI Usage: spend by tenant against the monthly limit" />
 
 - Every model call writes one row to `agents.llm_usage`: provider, model, input and output tokens, cache reads and writes, cost, and who it was for (tenant, run, agent).
 - Cost comes from a built-in price table. Override it with `LLM_PRICES`.

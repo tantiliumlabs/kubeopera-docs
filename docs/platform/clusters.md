@@ -166,6 +166,8 @@ kubectl logs -n kubeopera-provisioning job/provision-<cluster-id> -f
 
 ## All Clusters
 
+<Screenshot name="clusters" alt="All Clusters" />
+
 `/clusters` lists every cluster as a card with its health, node count, provider, region and Kubernetes version. The status badge shows:
 
 - **amber** while a cluster is being set up (`Pending`, `ValidatingAccess`, `Provisioning`, `BootstrappingFlux`, `GeneratingGitOpsTree`, `InstallingKubeOpera`);
@@ -196,6 +198,8 @@ Every cluster's health score starts at 100 and loses points for each problem k8s
 The score is kept between 0 and 100 and shown as **green** (80 and above), **amber** (60–79) or **red** (below 60).
 
 ## Multi-Cluster view
+
+<Screenshot name="clusters-multi" alt="The Multi-Cluster overview" />
 
 `/clusters/multi` compares every managed cluster at once. kubeopera-api queries all clusters in parallel.
 

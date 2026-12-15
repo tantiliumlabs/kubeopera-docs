@@ -30,6 +30,8 @@ For each metric, k8s-monitor computes:
 z = (current − mean) / standard deviation      over the previous 60 samples
 ```
 
+<Screenshot name="analytics-anomalies" alt="Detected anomalies, with their z-score and severity" />
+
 | \|z\| | Severity |
 | --- | --- |
 | 4.0 or more | `critical` |
@@ -86,7 +88,11 @@ The run is queued in Postgres and executed by an agent-runtime worker; see [Runs
 3. Proposes any change through a change tool, such as `rollback_deployment` (back to an earlier version) or `drain_node_action`. The [policy gate](./policy-and-approvals.md) turns the call into an approval and tells the agent it has **not** been executed.
 4. Finishes with Root Cause Analysis, Recommended Actions and Monitoring Checkpoints. This final answer is stored as the run's **summary**.
 
+<Screenshot name="agent-run" alt="An automatic investigation and the tools it used" />
+
 ## Where to see it
+
+<Screenshot name="agent-analysis" alt="Analysis lists the automatic investigations" />
 
 | Screen | Shows |
 | --- | --- |

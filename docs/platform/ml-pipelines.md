@@ -20,6 +20,8 @@ An ML pipeline has two kinds of stage:
 | Compute | Prepare and validate data, train or fine-tune, evaluate | You. Ordinary pipeline steps running your images, connected by dependencies and passing artifacts, as in a data pipeline. |
 | Control | Register the model, apply the promotion gate, deploy to staging, wait for approval, run the canary, analyse it, promote | TCR. You configure them; you do not write or run them. |
 
+<Screenshot name="ml-pipelines" alt="The ML Pipelines page" />
+
 <MLPipelineDiagram />
 
 Control stages write to the model registry and change what production serves, so TCR runs them itself, as steps in the same workflow. Your training code never has permission to overwrite a registered model or change a serving endpoint, and a pipeline cannot bypass its own gate.
@@ -130,6 +132,8 @@ Every registered model has a page under **Workflows → Models**:
 | Metrics | Each version's scorecard metrics over time |
 | Versions | Each version's status: registered, candidate, rejected, staging, canary, production, rolled back, retired or archived |
 | Version detail | The gate's result for each check, the production version it was compared with, the full scorecard and lineage, with links to the pipeline and run |
+
+<Screenshot name="models" alt="Registered models and the version in production" />
 
 Manual controls:
 

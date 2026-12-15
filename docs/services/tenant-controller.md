@@ -74,6 +74,8 @@ stateDiagram-v2
 
 ### Ready
 
+<Screenshot name="cloudspace-detail" alt="A CloudSpace whose environments are ready" />
+
 7. Tell kubeopera-api the CloudSpace is active. If kubeopera-api is briefly unavailable, the update is retried until it succeeds.
 
 Once `Ready`, reconciles make no changes unless the spec (for example the quota) changes.

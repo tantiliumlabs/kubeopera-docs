@@ -38,9 +38,13 @@ Each CloudSpace is backed by a `Tenant` resource that **tenant-controller** reco
 
 Open **Resources → Cloud Spaces** (`/cloudspaces`). Each card shows the space's name, status, quota and usage, and links to its apps.
 
+<Screenshot name="cloudspaces" alt="The Cloud Spaces page" />
+
 ### Create a CloudSpace
 
 In the dashboard, select **Cloud Spaces → New Space**, then choose a name, a cloud and region, and a CPU and memory quota. The regions offered are those with a ready host cluster.
+
+<Screenshot name="onboarding" alt="Setting up a CloudSpace" />
 
 Or with the API:
 
@@ -77,6 +81,8 @@ Download the kubeconfig for any vCluster in your CloudSpace from the space's pag
 ```bash
 GET /api/v1/cloudspaces/{cloudSpaceId}/vclusters/{name}/kubeconfig
 ```
+
+<Screenshot name="vcluster-detail" alt="Download the kubeconfig from the environment's page" />
 
 The route includes the vCluster's name because a CloudSpace can contain more than one vCluster. Anyone with access to the CloudSpace can download it.
 

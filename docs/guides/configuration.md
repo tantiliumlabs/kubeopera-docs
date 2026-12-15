@@ -71,6 +71,8 @@ Each service's hostname must also be on the dashboard's upstream allowlist. The 
 
 ### AI
 
+<Screenshot name="ai-provider" alt="Setting the shared AI provider key in Settings" />
+
 | Variable | Description |
 | --- | --- |
 | `AI_CREDENTIAL_INTERNAL_API_KEY` | Lets the dashboard's AI Chat resolve the caller's AI credential from auth-service. |

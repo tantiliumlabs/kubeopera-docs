@@ -21,6 +21,8 @@ Trend:    T(t) = β × (L(t) − L(t−1)) + (1 − β) × T(t−1)
 Forecast: ŷ(t+h) = L(t) + h × T(t)
 ```
 
+<Screenshot name="analytics" alt="Forecasts on the Analytics page" />
+
 - **α** (0–1) sets how quickly the level follows new data; **β** (0–1) does the same for the trend.
 - The **prediction interval** is `ŷ ± 1.96 × RMSE`, a 95% band.
 - A workload needs at least **24 data points** before its first forecast.
@@ -40,6 +42,8 @@ A decision can be approved in **Analytics → Scaling Decisions**, through the A
    **Otherwise**, it sets the Deployment's replicas directly.
 2. If the extra replicas do not fit on existing nodes, [nodes-manager](./nodes-manager.md) provisions capacity for them.
 3. It marks the decision `applied`, recording who approved it and when.
+
+<Screenshot name="analytics-decisions" alt="Approving or rejecting a scaling decision" />
 
 When the forecast peak has passed, the scaler proposes a follow-up decision to return to the original level.
 

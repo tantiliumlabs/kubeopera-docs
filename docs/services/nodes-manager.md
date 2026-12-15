@@ -140,6 +140,8 @@ Karpenter adds a node when one or more pods are pending. It chooses the machine 
 
 Karpenter removes nodes that are not needed and moves pods to cheaper nodes. Each node pool sets when and how quickly this happens.
 
+<Screenshot name="node-pools" alt="Node pools and current spot prices" />
+
 ### Consolidation
 
 - **Empty nodes.** A node with no application pods is removed after the pool's waiting period.
@@ -325,6 +327,8 @@ The Nodes section of the TCR dashboard shows every node, node group and node poo
 
 The **Nodes** page lists every node in the selected cluster with its status (Ready, NotReady or Cordoned), capacity, and whether it is a spot or on-demand machine. Nodes that need attention are highlighted.
 
+<Screenshot name="nodes" alt="Every node, with what its pods request and use" />
+
 Selecting a node opens its detail page:
 
 | Panel | Shows |
@@ -337,6 +341,8 @@ Selecting a node opens its detail page:
 | Labels, Taints, System | The node's labels, placement restrictions, operating system and software versions |
 
 ### Node actions
+
+<Screenshot name="node-drain" alt="The drain plan, shown before anything is evicted" />
 
 | Action | What it does |
 | --- | --- |
@@ -357,6 +363,8 @@ To confirm a drain, you type the node's name.
 
 The **Node Groups** page lists each cloud node group with its minimum, desired and maximum size, its running machines, and recent scaling activity. It shows what else manages the group: the cluster autoscaler, Terraform, or neither.
 
+<Screenshot name="node-groups" alt="Node groups and their limits" />
+
 You can change a group's minimum, desired and maximum size. Before the change is applied, the page warns when:
 
 - machines will be terminated and the cloud provider chooses which (drain specific nodes first to control this);
@@ -373,6 +381,8 @@ The **Node Pools** page shows each Karpenter node pool with:
 - the nodes it runs, with machine type, spot or on-demand, and price;
 - its node classes and the cloud provider;
 - spot market prices, savings and interruption signals.
+
+<Screenshot name="node-pools" alt="Node pools" />
 
 From this page you can create a node pool from a profile, edit or delete a pool, and install Karpenter on a cluster that does not have it. Changes to pools deployed from Git are opened as pull requests.
 

@@ -24,6 +24,8 @@ In the sidebar, open **AI Agents → Agent Runs**. Each run in the list shows a 
 | Green check | Completed |
 | Red cross | Failed |
 
+<Screenshot name="agent-runs" alt="The Agent Runs page" />
+
 ## Step 2: Start a run
 
 Select **New Run** and fill in:
@@ -47,6 +49,8 @@ Say **what** you're seeing, **where** (namespace, app), and **since when**. "Che
 ## Step 3: Watch the agent think
 
 The run view has two panels.
+
+<Screenshot name="agent-run" alt="A finished run: the answer, and each tool the agent called" />
 
 **Left, the reasoning trace:**
 
@@ -119,11 +123,15 @@ The agent recommends; you decide. There are two ways a change happens:
 - **You make it.** Approve the pending scaling decision under **Analytics → Scaling Decisions**, and raise the HPA limit in your GitOps repository.
 - **The agent proposes it.** When an agent with `propose` autonomy calls a change tool, such as `rollback_deployment` (back to an earlier version) or `drain_node_action`, nothing runs yet. The call becomes an approval on **AI Agents → Approvals**, with the exact payload and a dry-run plan. Select **Approve** to execute exactly what you reviewed, or **Reject**.
 
+<Screenshot name="approval-review" alt="Reviewing the change the agent proposed" />
+
 Either way the decision is recorded. Then watch the Dashboard: CPU drops, and no new anomaly is raised on the next samples.
 
 ## Step 5: Link it to the incident
 
 Open **Incidents → INC-4421**. The agent run is linked on the incident's timeline, and once you resolve it you can **Generate review** to draft a post-incident review that draws on the investigation.
+
+<Screenshot name="incidents" alt="The incident and its timeline" />
 
 ## Automatic investigations
 

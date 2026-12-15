@@ -57,6 +57,8 @@ Nobody edits the registry by hand. To change an agent, change its folder and bum
 
 ## The agents
 
+<Screenshot name="agents" alt="The AI Agents page lists every registered agent by what it can do" />
+
 <AgentDefinitionTable />
 
 ## API

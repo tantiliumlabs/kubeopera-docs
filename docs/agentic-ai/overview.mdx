@@ -16,6 +16,8 @@ The agents run on **Agent Core**, TCR's agent engine. It works with Claude, Open
 
 ## The agents
 
+<Screenshot name="agents" alt="The AI Agents page: agents that can propose changes, and agents that advise" />
+
 <AgentOverviewTable />
 
 Each agent can use only the tools its definition lists. Tenant users can run agents only against their own vCluster, and only agents that work for tenants. Every agent has its own ID and version, and is listed in the [Agent Registry](./agent-registry.md).
@@ -48,6 +50,8 @@ Agent Core is TCR's own engine. It uses no third-party agent framework.
 Agent Core runs as the `agent-runtime` service. See [Agent runtime](./agent-runtime.md).
 
 ## Human control
+
+<Screenshot name="approval-review" alt="Reviewing a proposed rollback before it runs" />
 
 | Control | Effect |
 | --- | --- |

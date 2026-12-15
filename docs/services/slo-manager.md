@@ -7,6 +7,8 @@ description: "slo-manager: the platform's own SLOs, error budgets and burn alert
 
 **Service:** `slo-manager` · **Port:** 8100 · **Database schema:** `slos` · **Access:** platform staff (`super_admin`) only
 
+<Screenshot name="slos" alt="Platform SLOs" />
+
 slo-manager tracks the **platform's own** service level objectives: kubeopera-api, sign-in, the dashboard and GitOps. It evaluates them against Prometheus, reports error budget and burn rates, and alerts on-call.
 
 Tenants' SLOs for their apps are not here. kubeopera-api serves those from `/cloudspaces/{id}/monitoring/slos`, scoped to the tenant (see [SLOs and APM for your apps](../guides/slos-and-apm.md)). slo-manager runs PromQL as written over every tenant's data, so it accepts only platform staff.

@@ -17,6 +17,8 @@ kubeopera-api's **federation** API aggregates data across every registered clust
 | `GET /api/v1/federation/anomalies` | Recent anomalies across the fleet. |
 | `GET /api/v1/federation/optimizer` | Right-sizing opportunities across the fleet. |
 
+<Screenshot name="clusters-multi" alt="The Multi-Cluster overview" />
+
 The [Multi-Cluster view](../platform/clusters.md#multi-cluster-view) uses these endpoints, and AI agents reach them through the `get_multi_cluster_overview` tool.
 
 **Tips for fleets:**

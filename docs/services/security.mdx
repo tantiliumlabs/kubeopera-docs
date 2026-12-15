@@ -44,6 +44,8 @@ The score (0–100) weights open findings by severity:
 score = max(0, 100 − (20 × critical + 10 × high + 3 × medium + 1 × low))
 ```
 
+<Screenshot name="security" alt="The posture score and its parts" />
+
 The summary also breaks the score down by category (vulnerabilities, configuration, RBAC and network) Acknowledged findings accepted as risks do not count against the score; resolved findings drop out on the next scan.
 
 ## Working with findings

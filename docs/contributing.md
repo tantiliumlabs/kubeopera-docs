@@ -56,6 +56,8 @@ npm start        # http://localhost:3000
 
 Run `npm run build` before opening a pull request; it fails on broken pages.
 
+Dashboard screens are in `static/img/screens`, with their sizes in `src/data/screens.json`. Add one to any page with `<Screenshot name="nodes" alt="The node list" />`. Screens show demo data: never use one taken from a real environment.
+
 These docs describe how TCR is designed to work. Where a feature isn't built yet, the page says so.
 
 ## Report a security issue

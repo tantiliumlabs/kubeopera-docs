@@ -15,6 +15,8 @@ This page describes how tenants are separated at each layer, and what happens wh
 
 Every user has one of two roles. The role is carried in the user's token and determines what they can see and do.
 
+<Screenshot name="tenant-detail" alt="A tenant's users and CloudSpaces" />
+
 | | Platform administrator (`super_admin`) | Tenant user (`customer`) |
 | --- | --- | --- |
 | **Scope** | The whole platform: host clusters, all tenants, platform services. | Their own tenant's CloudSpaces and apps. |
@@ -28,6 +30,8 @@ Within a tenant, [role-based access control](../guides/security.md#role-based-ac
 ## CloudSpaces
 
 A CloudSpace is a vCluster in its own host namespace (`vcluster-<name>`). It has its own API server, etcd and scheduler, while sharing the host cluster's worker nodes.
+
+<Screenshot name="environments" alt="Every tenant's environments in one list" />
 
 <TreeMap title="What runs on a host cluster" subtitle="Platform namespaces, then one isolated vCluster namespace per CloudSpace." source={`
 Host cluster
@@ -93,6 +97,8 @@ When a user signs up and verifies their email, TCR provisions their tenant:
   }]}
 />
 
+<Screenshot name="tenants" alt="The Tenants page" />
+
 ### What the new user sees
 
 The `/onboarding` page shows three steps:
@@ -100,6 +106,8 @@ The `/onboarding` page shows three steps:
 1. **Setting up your space**: provisioning starts automatically.
 2. **Your space is ready**: the CloudSpace name is shown when provisioning completes.
 3. **Get started**: the user is taken to `/home`.
+
+<Screenshot name="home" alt="A tenant user's home page" />
 
 The user can use the dashboard while provisioning finishes; the CloudSpace's status on `/cloudspaces` changes from *provisioning* to *active*.
 

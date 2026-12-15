@@ -154,6 +154,8 @@ The command prints a generated password. Store it securely; you must change it a
 
 Open `https://kubeopera.example.com` (your domain from Step 1) and sign in with the administrator account.
 
+<Screenshot name="sign-in" alt="The sign-in page" />
+
 No DNS yet? Forward the dashboard to your machine instead:
 
 ```bash
@@ -164,6 +166,8 @@ kubectl port-forward -n kubeopera-core svc/kubeopera-frontend 3000:80
 ## Step 6: Register this cluster
 
 The Dashboard opens with a **Get Started** banner. Select it, then **Register This Cluster**. TCR discovers the cluster it runs on and starts collecting health, cost and telemetry. The Dashboard shows data within a minute.
+
+<Screenshot name="clusters" alt="The registered cluster, marked Host" />
 
 TCR is now installed.
 

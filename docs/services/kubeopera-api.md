@@ -21,6 +21,8 @@ Every app therefore has an auditable history in Git, rollback is a commit, and t
 
 ## Creating an app
 
+<Screenshot name="new-app" alt="The New app wizard calls this API" />
+
 `POST /api/v1/apps` is a single atomic request that carries the full app definition: image or source, port, domain and TLS, resources, autoscaling, environment variables and health checks.
 
 kubeopera-api then:
@@ -49,11 +51,15 @@ Every per-app operation (pods, logs, events, metrics, scaling) targets the **ten
 
 Every change to an app's pod template creates a new Kubernetes ReplicaSet with a revision number. kubeopera-api reads that history directly, so it matches what ran.
 
+<Screenshot name="deploys" alt="Deploy History" />
+
 **Rollback** takes the chosen revision's configuration (image, port, environment and resources), applies it to the app, and commits it through the normal Git path. Flux converges the app back to that state and a new revision records the rollback.
 
 ## Instant operations
 
 **Scale**, **restart**, **stop** and **start** take effect immediately in the vCluster and are committed to Git at the same time, so a later reconcile does not undo them.
+
+<Screenshot name="app-detail" alt="Restart, scale and stop on an app's management page" />
 
 ## REST API
 

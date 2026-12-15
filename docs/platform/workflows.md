@@ -17,6 +17,8 @@ The run list is one table covering all clusters. Each row is one workflow run an
 - the namespace and the template it was started from
 - its phase, progress, and duration
 
+<Screenshot name="workflows" alt="The run list, with its filters" />
+
 You can filter by phase, by origin (a data or ML pipeline, a TCR CI build, or a workflow someone else submitted), by template, by pipeline, by free text, and by time window. Platform administrators, and tenants granted access to other clusters, can also filter by cluster, region, and provider.
 
 Every filter is part of the page address, so a link such as `/workflows?phase=Failed&since=24h` always opens the same view. The dashboards use this link when they report failed runs.
@@ -28,6 +30,8 @@ Every filter is part of the page address, so a link such as `/workflows?phase=Fa
 ## Inside a run
 
 Opening a run shows its execution graph. Each step is a node colored by phase, running steps pulse, and edges show dependencies. Retries and steps that fanned out over a list are grouped under their step, with a badge counting attempts. The graph updates during execution.
+
+<Screenshot name="workflow-run" alt="A run's steps as a graph" />
 
 Selecting a node opens its details beside the graph:
 

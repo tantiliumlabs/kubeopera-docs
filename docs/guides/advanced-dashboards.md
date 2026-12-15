@@ -7,6 +7,8 @@ description: What each Monitoring page in the dashboard shows, and which one ans
 
 The dashboard's **Monitoring** section has a page for each kind of question.
 
+<Screenshot name="performance" alt="The Performance & Health dashboard" />
+
 | Page | Answers | Data from |
 | --- | --- | --- |
 | **Performance** | Is my infrastructure healthy? CPU, memory, network and pod status. | The configured metrics source (`METRICS_SOURCE`). |
@@ -19,6 +21,8 @@ The dashboard's **Monitoring** section has a page for each kind of question.
 | **AI Optimizer** | What does continuous AI analysis recommend? Health assessment and optimization reports. | [kubeopera-ai](../services/kubeopera-ai.md). |
 
 ## Choosing between similar pages
+
+<Screenshot name="optimizer" alt="Optimizer Recommendations, with utilization and savings" />
 
 - **Performance vs APM**: "is my *node* under memory pressure?" is Performance; "is my *checkout service* slow?" is APM.
 - **Optimizer vs AI Optimizer**: Optimizer lists rightsizing changes per workload; AI Optimizer gives an AI-written assessment of the cluster with suggestions across areas.

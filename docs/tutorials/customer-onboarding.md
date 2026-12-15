@@ -20,6 +20,8 @@ Open `/auth/sign-up` and fill in:
 | First and last name | Used to personalize your workspace. |
 | Password | At least 8 characters. |
 
+<Screenshot name="sign-up" alt="The sign-up page" />
+
 Select **Create Account**. TCR emails you a 6-digit code.
 
 :::info Sign in with Google, GitHub or single sign-on
@@ -38,6 +40,8 @@ Sign in. Without a CloudSpace, TCR opens `/onboarding`, which creates one:
 2. **Your space is ready.** The page shows your CloudSpace's name, which you can change later.
 3. **Go to your workspace.** You land on `/home`.
 
+<Screenshot name="onboarding" alt="Naming your CloudSpace" />
+
 You can start exploring while the last steps finish; your CloudSpace's status on `/cloudspaces` changes from *provisioning* to *active* when it's done.
 
 For what happens during provisioning, see [Multi-Tenancy: onboarding a new tenant](../platform/multi-tenancy.md#onboarding-a-new-tenant).
@@ -49,6 +53,8 @@ Your home page (`/home`) shows:
 - **App health**: how many apps are healthy, degraded or stopped.
 - **CloudSpaces**: your spaces and their usage.
 - **AI Advisor**: the latest advice for your apps.
+
+<Screenshot name="home" alt="Your home page" />
 
 The sidebar sections:
 
@@ -68,6 +74,8 @@ All data shown belongs to your organization. Other tenants' data is not visible 
 ## Step 5: Deploy your first app
 
 Select **Add App** on `/home` and follow the wizard, or work through [Deploy your first app](./basic-operations.md) for a guided walkthrough with a sample app.
+
+<Screenshot name="new-app" alt="Deploying an app" />
 
 Your app runs in your CloudSpace, with its own HTTPS address.
 

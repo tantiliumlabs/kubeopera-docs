@@ -50,11 +50,15 @@ The Optimizer compares seven days of CPU and memory usage (from [apm-gateway](./
 - ready-to-run `kubectl patch` commands (or one-click apply from the dashboard, through GitOps);
 - the estimated monthly saving.
 
+<Screenshot name="optimizer" alt="Optimizer Recommendations" />
+
 ## Load-test analysis
 
 For a load test's results, the Optimizer returns a p95/p99 assessment, likely bottlenecks, scaling recommendations and a prioritized action list, compared against its baseline and live metrics. The **Load Test Analyst** agent builds on this.
 
 ## Interactive troubleshooter
+
+<Screenshot name="ai-chat" alt="The chat sidebar" />
 
 `POST /api/v1/troubleshoot` starts a conversation in which Claude investigates your question with two narrowly-scoped tools:
 

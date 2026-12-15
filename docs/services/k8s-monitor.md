@@ -40,11 +40,15 @@ The score starts at 100 and loses points for each problem found:
 | Cluster CPU ≥ 95% (≥ 80%: −5) | −10 |
 | Cluster memory ≥ 95% (≥ 80%: −5) | −10 |
 
+<Screenshot name="performance" alt="The health score and what it is built from" />
+
 The result is kept between 0 and 100. The health response includes every issue that cost points, with a message and, where possible, a suggested fix.
 
 ## Cost
 
 k8s-monitor prices each node from its cloud provider's on-demand or spot price (AWS, Azure, Google Cloud and Oracle Cloud), or from a configurable rate card for on-premises nodes. It allocates node cost to pods by their resource requests, then rolls it up by namespace, workload and tenant.
+
+<Screenshot name="cost" alt="Cost Monitoring" />
 
 ## History
 
