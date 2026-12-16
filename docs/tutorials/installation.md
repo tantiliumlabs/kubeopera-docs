@@ -58,7 +58,7 @@ helm upgrade --install cloudrunner oci://ghcr.io/tantiliumlabs/cloudrunner/chart
   --set database.bundled.enabled=false,database.host=db.example.com,database.sslMode=require \
   --set database.passwordSecret=cloudrunner-db,database.passwordKey=password \
   --set ingress.enabled=true,ingress.className=nginx \
-  --set ingress.apiHost=api.kubeopera.example.com,ingress.authHost=auth.kubeopera.example.com
+  --set ingress.apiHost=api.cloudrunner.example.com,ingress.authHost=auth.cloudrunner.example.com
 ```
 
 The chart's [README](https://github.com/tantiliumlabs/cloudrunner/tree/main/charts/cloudrunner) lists every setting, including bringing your own Secret (`secrets.existingSecret`) and turning on GitOps delivery (`kubeoperaApi.fluxGitUrl`). The chart installs TCR's services, not cluster add-ons such as an ingress controller or cert-manager.
@@ -86,7 +86,7 @@ git clone https://github.com/tantiliumlabs/gitops-iac
 cd gitops-iac
 ./tools/generate-gitops-env \
   --name my-env \
-  --domain kubeopera.example.com \
+  --domain cloudrunner.example.com \
   --region eu-west-1
 ```
 
@@ -152,7 +152,7 @@ The command prints a generated password. Store it securely; you must change it a
 
 ## Step 5: Sign in
 
-Open `https://kubeopera.example.com` (your domain from Step 1) and sign in with the administrator account.
+Open `https://cloudrunner.example.com` (your domain from Step 1) and sign in with the administrator account.
 
 <Screenshot name="sign-in" alt="The sign-in page" />
 

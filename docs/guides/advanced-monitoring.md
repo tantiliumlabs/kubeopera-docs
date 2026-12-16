@@ -21,8 +21,8 @@ Each takes simple parameters, such as a service, a namespace or a time range, an
 Block a deploy of the platform API if its error budget is nearly spent. slo-manager serves platform SLOs and needs a platform staff token; tenant SLOs are described in [SLOs and APM for your apps](./slos-and-apm.md).
 
 ```bash
-BUDGET=$(curl -s -H "Authorization: Bearer $KUBEOPERA_TOKEN" \
-  "https://kubeopera.example.com/api/slos/v1/slos/$SLO_ID/status" \
+BUDGET=$(curl -s -H "Authorization: Bearer $TCR_TOKEN" \
+  "https://cloudrunner.example.com/api/slos/v1/slos/$SLO_ID/status" \
   | jq -r .error_budget_remaining)
 
 if (( $(echo "$BUDGET < 0.1" | bc -l) )); then

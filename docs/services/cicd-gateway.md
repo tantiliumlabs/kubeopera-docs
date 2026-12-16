@@ -53,7 +53,7 @@ Each pipeline has its own webhook secret, generated at creation. Webhooks are ma
 Any CI system can report runs directly with the pipeline's **reporting token**:
 
 ```bash
-curl -X PATCH https://kubeopera.example.com/api/cicd/api/v1/runs/{runId} \
+curl -X PATCH https://cloudrunner.example.com/api/cicd/api/v1/runs/{runId} \
   -H "X-Pipeline-Token: ${PIPELINE_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{

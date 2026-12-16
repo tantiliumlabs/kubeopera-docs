@@ -7,7 +7,7 @@ description: "The Tantilium CloudRunner REST API by area (apps, CloudSpaces, clu
 
 This page maps the Tantilium CloudRunner (TCR) REST API by area and shows the most common calls. Each service page has the complete endpoint list, and the [OpenAPI descriptions](./overview.md#openapi) have every request and response schema.
 
-All paths below are relative to your API base URL (`https://<your-kubeopera-domain>/api`) and require a bearer token; see [API Overview](./overview.md#authentication).
+All paths below are relative to your API base URL (`https://<your-domain>/api`) and require a bearer token; see [API Overview](./overview.md#authentication).
 
 ## Endpoints by area
 
@@ -32,14 +32,14 @@ All paths below are relative to your API base URL (`https://<your-kubeopera-doma
 The examples use:
 
 ```bash
-export KO=https://kubeopera.example.com/api
-export AUTH="Authorization: Bearer $KUBEOPERA_TOKEN"
+export TCR_API=https://cloudrunner.example.com/api
+export AUTH="Authorization: Bearer $TCR_TOKEN"
 ```
 
 ### Deploy an app
 
 ```bash
-curl -X POST $KO/kubeopera/api/v1/apps -H "$AUTH" -H "Content-Type: application/json" -d '{
+curl -X POST $TCR_API/kubeopera/api/v1/apps -H "$AUTH" -H "Content-Type: application/json" -d '{
   "name": "hello",
   "cloudspace_id": "b1f0…",
   "source": { "type": "image", "image": "ghcr.io/stefanprodan/podinfo:6.7.0" },
@@ -52,56 +52,56 @@ curl -X POST $KO/kubeopera/api/v1/apps -H "$AUTH" -H "Content-Type: application/
 Poll until it is reachable:
 
 ```bash
-curl $KO/kubeopera/api/v1/apps/{id}/deploy-status -H "$AUTH"
+curl $TCR_API/kubeopera/api/v1/apps/{id}/deploy-status -H "$AUTH"
 # { "phase": "Verifying", "gitops": "Synced", "ready_replicas": 1, "reachable": false }
 ```
 
 ### Scale an app
 
 ```bash
-curl -X POST $KO/kubeopera/api/v1/apps/{id}/scale -H "$AUTH" \
+curl -X POST $TCR_API/kubeopera/api/v1/apps/{id}/scale -H "$AUTH" \
   -H "Content-Type: application/json" -d '{ "replicas": 3 }'
 ```
 
 ### Roll back an app
 
 ```bash
-curl $KO/kubeopera/api/v1/apps/{id}/deployments -H "$AUTH"   # revision history
-curl -X POST $KO/kubeopera/api/v1/apps/{id}/rollback -H "$AUTH" \
+curl $TCR_API/kubeopera/api/v1/apps/{id}/deployments -H "$AUTH"   # revision history
+curl -X POST $TCR_API/kubeopera/api/v1/apps/{id}/rollback -H "$AUTH" \
   -H "Content-Type: application/json" -d '{ "revision": 4 }'
 ```
 
 ### Check a cluster's health
 
 ```bash
-curl $KO/k8s-monitor/api/health -H "$AUTH"
+curl $TCR_API/k8s-monitor/api/health -H "$AUTH"
 # { "healthScore": 87, "readyNodes": 5, "totalNodes": 5, "issues": [ … ] }
 ```
 
 ### List open incidents
 
 ```bash
-curl "$KO/incidents/api/v1/incidents?status=open" -H "$AUTH"
+curl "$TCR_API/incidents/api/v1/incidents?status=open" -H "$AUTH"
 ```
 
 ### Approve a pending action
 
 ```bash
-curl $KO/agents/action/api/v1/actions/pending -H "$AUTH"
-curl -X POST $KO/agents/action/api/v1/actions/{id}/approve -H "$AUTH"
+curl $TCR_API/agents/action/api/v1/actions/pending -H "$AUTH"
+curl -X POST $TCR_API/agents/action/api/v1/actions/{id}/approve -H "$AUTH"
 ```
 
 ### Start an AI investigation and stream it
 
 ```bash
-RUN=$(curl -s -X POST $KO/agents/runtime/api/v1/runs -H "$AUTH" \
+RUN=$(curl -s -X POST $TCR_API/agents/runtime/api/v1/runs -H "$AUTH" \
   -H "Content-Type: application/json" -d '{
     "agent_type": "sre_orchestrator",
     "cluster_id": "prod-us-east",
     "prompt": "Why did the health score drop in the last hour?"
   }' | jq -r .run_id)
 
-curl -N $KO/agents/runtime/api/v1/runs/$RUN/stream -H "$AUTH"
+curl -N $TCR_API/agents/runtime/api/v1/runs/$RUN/stream -H "$AUTH"
 ```
 
 ### Report a CI run

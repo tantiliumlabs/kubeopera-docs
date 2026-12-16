@@ -17,7 +17,7 @@ Everything in the Tantilium CloudRunner (TCR) dashboard is also available progra
 All REST calls go through your TCR address's API gateway:
 
 ```text
-https://<your-kubeopera-domain>/api
+https://<your-domain>/api
 ```
 
 The gateway routes each path to the right service, for example `/api/kubeopera/*` to kubeopera-api and `/api/incidents/*` to incident-manager, and applies authentication, authorization and rate limits consistently. Individual service addresses are not needed.
@@ -33,8 +33,8 @@ Authenticate with a **personal access token**:
 Send it as a bearer token:
 
 ```bash
-curl -H "Authorization: Bearer $KUBEOPERA_TOKEN" \
-  https://kubeopera.example.com/api/kubeopera/api/v1/apps
+curl -H "Authorization: Bearer $TCR_TOKEN" \
+  https://cloudrunner.example.com/api/kubeopera/api/v1/apps
 ```
 
 | Scope | Allows |
@@ -48,7 +48,7 @@ curl -H "Authorization: Bearer $KUBEOPERA_TOKEN" \
 A token acts with the permissions of the user who created it, limited to its scopes. For server-to-server integrations, create a **service account** in **Settings → Service Accounts** and use the OAuth2 client-credentials flow:
 
 ```bash
-curl -X POST https://kubeopera.example.com/api/auth/oauth/token \
+curl -X POST https://cloudrunner.example.com/api/auth/oauth/token \
   -d grant_type=client_credentials \
   -d client_id=$CLIENT_ID -d client_secret=$CLIENT_SECRET \
   -d scope="read deploy"

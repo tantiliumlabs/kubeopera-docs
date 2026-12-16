@@ -1,6 +1,6 @@
 # Tantilium CloudRunner docs
 
-The documentation site for [Tantilium CloudRunner](https://github.com/tantiliumlabs/cloudrunner), published at <https://docs.kubeopera.io>. It's built with [Docusaurus](https://docusaurus.io).
+The documentation site for [Tantilium CloudRunner](https://github.com/tantiliumlabs/cloudrunner), published at <https://docs.tantilium.cloud>. It's built with [Docusaurus](https://docusaurus.io).
 
 ## Run it locally
 
