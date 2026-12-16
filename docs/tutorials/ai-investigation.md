@@ -142,8 +142,8 @@ When k8s-monitor detects a high or critical anomaly, TCR starts an SRE Orchestra
 Every run is a standard Server-Sent Events stream you can consume from your own tools:
 
 ```bash
-curl -N -H "Authorization: Bearer $KUBEOPERA_TOKEN" \
-  https://kubeopera.example.com/api/agents/runtime/api/v1/runs/{run_id}/stream
+curl -N -H "Authorization: Bearer $TCR_TOKEN" \
+  https://cloudrunner.example.com/api/agents/runtime/api/v1/runs/{run_id}/stream
 ```
 
 ```text

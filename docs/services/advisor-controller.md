@@ -24,7 +24,7 @@ metadata:
 spec:
   tenantCRName: alice-default     # the vCluster to deploy into
   tenantID: b1f0…
-  image: registry.kubeopera.io/app-advisor-srv:1.8.0
+  image: ghcr.io/tantiliumlabs/cloudrunner/app-advisor-srv:1.8.0
   discoveryInterval: 10m
 status:
   phase: Ready                    # Pending | Deploying | Ready | Failed

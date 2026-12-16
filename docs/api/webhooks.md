@@ -24,9 +24,9 @@ In the dashboard, open **Settings → Webhooks → New webhook**:
 Or with the API:
 
 ```bash
-curl -X POST https://kubeopera.example.com/api/kubeopera/api/v1/webhooks \
-  -H "Authorization: Bearer $KUBEOPERA_TOKEN" -H "Content-Type: application/json" -d '{
-    "url": "https://hooks.example.com/kubeopera",
+curl -X POST https://cloudrunner.example.com/api/kubeopera/api/v1/webhooks \
+  -H "Authorization: Bearer $TCR_TOKEN" -H "Content-Type: application/json" -d '{
+    "url": "https://hooks.example.com/cloudrunner",
     "events": ["incident.created", "incident.resolved", "app.deployed", "action.executed"]
   }'
 ```
@@ -71,7 +71,7 @@ Every delivery is a JSON `POST` with a common envelope:
     "category": "performance",
     "namespace": "payments",
     "affected_service": "payments-api",
-    "url": "https://kubeopera.example.com/incidents/inc-8f2a1c"
+    "url": "https://cloudrunner.example.com/incidents/inc-8f2a1c"
   }
 }
 ```
@@ -81,7 +81,7 @@ Every delivery is a JSON `POST` with a common envelope:
 Every delivery includes:
 
 ```text
-KubeOpera-Signature: t=1790000000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
+X-Tantilium-Signature: t=1790000000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
 ```
 
 `v1` is the HMAC-SHA256 of `<t>.<raw request body>` using your signing secret. Verify it, and reject deliveries whose timestamp `t` is more than five minutes old:

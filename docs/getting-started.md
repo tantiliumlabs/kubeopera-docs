@@ -41,12 +41,12 @@ TCR has two parts: a web dashboard (Next.js) and backend services (Go) that run 
 Run the dashboard on your machine and point it at an existing TCR backend.
 
 :::note
-The dashboard's source isn't in the public repository yet. Until it is, the public release is the API, the controllers and the agents.
+The dashboard's source isn't in the public repository yet. Until it is, the public release is the API, the controllers and the agents. Once it's published, run these commands from the dashboard's folder.
 :::
 
 ```bash
-git clone https://github.com/tantiliumlabs/kubeopera
-cd kubeopera
+git clone https://github.com/tantiliumlabs/cloudrunner
+cd cloudrunner                # then change to the dashboard's folder
 cp .env.example .env.local   # set the backend service URLs and credentials
 npm install
 npm run dev                   # opens the dashboard on http://localhost:3000
