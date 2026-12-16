@@ -117,29 +117,46 @@ html[data-theme='dark'] {
   --ifm-tabs-color-active-border: var(--ko-accent);
 }
 
+/* The page background is a fixed layer that always fills the window. Drawn on
+   body itself it is only one screen tall, and ends in a hard line on long
+   pages. The plain colour goes on html: on body it would cover the layer. */
+body {
+  background: transparent;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 /* Same background as Tantilium's public pages (.landing-shell in its
    app/globals.css): deep purple diagonal, pink and violet glows. The faint
    grid is drawn on the home page only (Layout wrapperClassName="ko-home"). */
+html[data-theme='dark'] {
+  background: #1a0a2e;
+}
+
 html[data-theme='dark'] body {
-  background-color: #1a0a2e;
-  background-image:
-    radial-gradient(ellipse 60% 900px at 70% 420px, rgba(240, 40, 124, 0.2) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 700px at 20% 760px, rgba(139, 43, 226, 0.18) 0%, transparent 60%),
-    linear-gradient(135deg, #1a0a2e 0%, #2d0a4e 50%, #1a0635 100%);
-  background-size: 100% 100%, 100% 100%, 100% 100%;
-  background-repeat: no-repeat, no-repeat, no-repeat;
   color: var(--ifm-font-color-base);
 }
 
-html[data-theme='dark'] body:has(.ko-home) {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+html[data-theme='dark'] body::before {
+  background:
     radial-gradient(ellipse 60% 900px at 70% 420px, rgba(240, 40, 124, 0.2) 0%, transparent 70%),
     radial-gradient(ellipse 40% 700px at 20% 760px, rgba(139, 43, 226, 0.18) 0%, transparent 60%),
     linear-gradient(135deg, #1a0a2e 0%, #2d0a4e 50%, #1a0635 100%);
-  background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%, 100% 100%;
-  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+
+html[data-theme='dark'] body:has(.ko-home)::before {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 60px 60px,
+    radial-gradient(ellipse 60% 900px at 70% 420px, rgba(240, 40, 124, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 700px at 20% 760px, rgba(139, 43, 226, 0.18) 0%, transparent 60%),
+    linear-gradient(135deg, #1a0a2e 0%, #2d0a4e 50%, #1a0635 100%);
 }
 
 html[data-theme='dark'] .main-wrapper,
@@ -813,7 +830,11 @@ html[data-theme='light'] .toggleButton:hover {
   padding-top: var(--ko-navbar-offset);
 }
 
-html[data-theme='light'] body {
+html[data-theme='light'] {
+  background: #f9fafb;
+}
+
+html[data-theme='light'] body::before {
   background:
     radial-gradient(720px 360px at 0% 0%, rgba(215, 38, 255, 0.08), transparent 60%),
     radial-gradient(680px 340px at 100% 8%, rgba(46, 20, 163, 0.08), transparent 58%),
