@@ -19,10 +19,10 @@ const NODES = {
   core: {
     label: 'Agent Core',
     kicker: 'Engine',
-    sub: 'Reasoning loop · tools · policy gate · model gateway',
+    sub: 'Reasoning loop · tools · policy gate · run queue',
     tone: 'pink',
     center: true,
-    desc: 'The engine all agents share: the reasoning loop, tools, approvals, the run queue and the model gateway.',
+    desc: 'The engine all agents share: the reasoning loop, tools, approvals and the run queue. Model calls go through the LLM gateway.',
   },
   sre: {
     label: 'SRE Orchestrator',
@@ -101,8 +101,8 @@ const FLOW = {
   change: { label: 'Change runs', kicker: 'Only if approved', sub: 'Drain, restart or runbook', tone: 'amber', desc: 'The approved change runs exactly as reviewed. A rejected or expired approval changes nothing.' },
   // Models
   agent: { label: 'Agent', kicker: 'Request', sub: 'Needs a fast, standard or deep model', tone: 'pink', desc: 'Security Auditor and Cost Optimizer use the fast tier. The other agents use standard.' },
-  cap: { label: 'Spend cap', kicker: 'Check', sub: 'Over the cap, the call is refused', tone: 'amber', desc: 'Monthly caps apply per tenant and to the platform. With no cap set, every call passes.' },
-  gateway: { label: 'Model gateway', kicker: 'Route', sub: 'Looks up the models in the tier', tone: 'blue', desc: 'An administrator sets the list of models for each tier.' },
+  cap: { label: 'Spend cap', kicker: 'Check', sub: 'Over the cap or rate limit, the call is refused', tone: 'amber', desc: 'The LLM gateway applies monthly caps and token-rate limits per tenant, and a cap for the platform.' },
+  gateway: { label: 'LLM gateway', kicker: 'Route', sub: 'Looks up the models in the tier', tone: 'blue', desc: 'The one service that holds provider keys. An administrator sets the list of models for each tier.' },
   claude: { label: 'Claude', kicker: 'First choice', sub: 'Anthropic API', tone: 'violet', desc: 'Uses the tenant\'s Anthropic key, or the platform key if the tenant has none.' },
   openai: { label: 'OpenAI-compatible', kicker: 'Second', sub: 'Any provider', tone: 'violet', desc: 'Any provider with an OpenAI-compatible API.' },
   local: { label: 'Local model', kicker: 'Third', sub: 'In your cluster', tone: 'violet', desc: 'A model served in your own cluster. Prompts and data stay inside it.' },

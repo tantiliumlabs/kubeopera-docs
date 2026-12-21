@@ -143,7 +143,7 @@ Tenants' pipelines run on a dedicated Argo Workflows controller on the host clus
 
 ## AI agents
 
-TCR has nine AI agents, each with a specific purpose and its own ID and version, listed in the Agent Registry. They run on **Agent Core** (the agent-runtime service), which works with Claude, OpenAI-compatible models and local models. → [AI Agents](../agentic-ai/overview.mdx)
+TCR has nine AI agents, each with a specific purpose and its own ID and version, listed in the Agent Registry. They run on **Agent Core** (the agent-runtime service). Every model call goes through the LLM gateway, which works with Claude, OpenAI-compatible models and local models. → [AI Agents](../agentic-ai/overview.mdx)
 
 <Screenshot name="agents" alt="The AI Agents page" />
 
@@ -153,7 +153,7 @@ When k8s-monitor detects a high or critical anomaly, anomaly-detector hands it t
 
 Agents read freely, but every change they want becomes an **approval**: the exact payload and a dry-run plan, executed only after a person approves it. A versioned policy sets each agent's autonomy and denies changes in system namespaces outright. → [Policy and approvals](../agentic-ai/policy-and-approvals.md)
 
-Every tool call is streamed to the UI and stored, so each run has a complete, reviewable history. Every model call is metered against monthly spend caps. → [Agent runtime](../agentic-ai/agent-runtime.md)
+Every tool call is streamed to the UI and stored, so each run has a complete, reviewable history. Every model call is metered by the LLM gateway against monthly spend caps. → [LLM gateway](../agentic-ai/llm-gateway.md)
 
 ## Observability services
 

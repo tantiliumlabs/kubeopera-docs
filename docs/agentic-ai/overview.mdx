@@ -10,7 +10,7 @@ import { AgentOverviewTable } from '@site/src/components/AgentTable';
 
 Tantilium CloudRunner (TCR) has nine AI agents. Seven investigate problems on your clusters, explain the cause and recommend a fix. Two are assistants: the Platform Assistant answers questions in the chat sidebar, and the Support Assistant helps in support chat. No change runs until a person approves it.
 
-The agents run on **Agent Core**, TCR's agent engine. It works with Claude, OpenAI-compatible models and local models.
+The agents run on **Agent Core**, TCR's agent engine. Every model call goes through the [LLM gateway](./llm-gateway.md), which works with Claude, OpenAI-compatible models and local models. Agents search and cite documents through the [knowledge service](./knowledge.md).
 
 <AgentCoreDiagram />
 
@@ -44,8 +44,8 @@ Agent Core is TCR's own engine. It uses no third-party agent framework.
 | Tools | Typed calls to platform services, limited to the run's scope. |
 | Policy gate | Turns every change into an approval. See [Policy and approvals](./policy-and-approvals.md). |
 | Run queue | Keeps runs going across restarts and stores their history. |
-| Model gateway | Sends each call to the first available model in the agent's tier: fast, standard or deep. |
-| Metering | Records the cost of every model call and enforces monthly spend caps. |
+| Model client | Sends each model call to the [LLM gateway](./llm-gateway.md) with the agent's tier: fast, standard or deep. |
+| Knowledge | Searches documents through the [knowledge service](./knowledge.md). |
 
 Agent Core runs as the `agent-runtime` service. See [Agent runtime](./agent-runtime.md).
 
@@ -68,5 +68,7 @@ See [Policy and approvals](./policy-and-approvals.md).
 - **[From anomaly to approval](./pipeline.mdx)**: an automatic investigation, step by step.
 - **[Agent runtime](./agent-runtime.md)**: agents, tools, runs, models and configuration.
 - **[Agent Registry](./agent-registry.md)**: how each agent is defined, versioned and listed.
+- **[LLM gateway](./llm-gateway.md)**: models, keys, spend caps and rate limits.
+- **[Knowledge](./knowledge.md)**: how agents search and cite documents.
 - **[Policy and approvals](./policy-and-approvals.md)**: how changes are gated.
 - **[Your first AI investigation](../tutorials/ai-investigation.md)**: try it yourself.
