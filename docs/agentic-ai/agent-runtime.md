@@ -83,7 +83,9 @@ A run is one agent working on one goal. It has an agent type, a scope, a trigger
 
 - Creating a run inserts the run and a job on the `agent_runs` queue in Postgres in **one transaction**, so a run is never lost between the two. The queue uses [River](https://riverqueue.com).
 - Each replica runs `AGENT_RUN_WORKERS` workers (default 4). An attempt is limited to `AGENT_RUN_TIMEOUT` (default 20 minutes), and a run gets at most 3 attempts.
-- If a replica dies, another one picks up its runs. On shutdown, running runs go back to `pending` and are retried.
+- If a replica dies, another one picks up its runs. On shutdown, running runs go back to `pending` and another replica takes them at once. A shutdown doesn't use up an attempt.
+- A run resumes where it stopped. After each step the conversation is saved as a checkpoint, and the next attempt continues from it instead of starting over. Steps already taken count toward the agent's step limit. The checkpoint is deleted when the run finishes.
+- Each change an agent makes or proposes is recorded with its run and the model's call ID. A resumed run gets the recorded result back instead of making or proposing the change again. If a change started but its outcome was never recorded, it is not repeated: the agent is told to check the current state first.
 - Retried: provider unavailable, temporary errors, interruption by shutdown. Not retried: refusals, a missing AI credential, an exhausted spend cap, invalid requests, timeouts.
 - A reaper fails runs stuck in `pending` or `running` for longer than any run could take.
 - Status is `pending`, `running`, `completed` or `failed`. A failed run's summary starts with `failed:`.
@@ -92,7 +94,7 @@ A run is one agent working on one goal. It has an agent type, a scope, a trigger
 
 <Screenshot name="agent-run" alt="A run's detail page, with the answer and the tools the agent called" />
 
-`GET /api/v1/runs/{id}/stream` is a Server-Sent Events stream of `thinking`, `text`, `tool_call`, `tool_result`, `tool_error` and `retry` events, ending with `done` or `error`. Clients that connect late receive the stored events first, and any number of clients can watch one run. Browsers pass the token as `?token=`, because EventSource can't set headers.
+`GET /api/v1/runs/{id}/stream` is a Server-Sent Events stream of `thinking`, `text`, `tool_call`, `tool_result`, `tool_error`, `retry` and `resume` events, ending with `done` or `error`. Clients that connect late receive the stored events first, and any number of clients can watch one run. Browsers pass the token as `?token=`, because EventSource can't set headers.
 
 ### Automatic runs
 
