@@ -84,6 +84,8 @@ const sidebars = {
         'agentic-ai/policy-and-approvals',
         'agentic-ai/agent-runtime',
         'agentic-ai/agent-registry',
+        'agentic-ai/llm-gateway',
+        'agentic-ai/knowledge',
         'agentic-ai/observability',
       ],
     },

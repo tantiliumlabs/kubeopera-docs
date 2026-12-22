@@ -41,7 +41,7 @@ Tantilium CloudRunner's backend is a set of Go services. Each owns one domain, i
 | | [cluster-provisioner](./cluster-provisioner.md) | — | Provisions cloud clusters with Terraform. |
 | | [gitops-scaffolder](./gitops-scaffolder.md) | — | Generates GitOps environments for new clusters. |
 
-The AI services are documented in [AI Agents](../agentic-ai/overview.mdx): Agent Core (agent-runtime, 8111) and [Observability](../agentic-ai/observability.md) (observability-agent-srv, 8092).
+The AI services are documented in [AI Agents](../agentic-ai/overview.mdx): Agent Core (agent-runtime, 8111), the [LLM gateway](../agentic-ai/llm-gateway.md) (llm-gateway, 8119), the [knowledge service](../agentic-ai/knowledge.md) and [Observability](../agentic-ai/observability.md) (observability-agent-srv, 8092).
 
 ### Service port reference
 

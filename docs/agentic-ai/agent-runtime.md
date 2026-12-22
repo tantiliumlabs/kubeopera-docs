@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-description: "The agent runtime: agents, tools, durable runs, tenant scoping, the chat, the model gateway, spend caps, API and configuration."
+description: "The agent runtime: agents, tools, durable runs, tenant scoping, the chat, models, spend caps, API and configuration."
 ---
 
 import { AgentDefinitionTable } from '@site/src/components/AgentTable';
@@ -119,28 +119,18 @@ A run with a `target_namespace` (a tenant vCluster's host namespace) is a **tena
 
 ## Models
 
-Every model call goes through the **model gateway**. An agent requests a tier, and the gateway uses the first available model in that tier's list. A list can mix Claude, OpenAI-compatible and local models.
+agent-runtime makes no provider calls itself. Every model call goes to the [LLM gateway](./llm-gateway.md) with the agent's tier, and the gateway picks the model, holds the keys and applies fallback.
 
-| Tier | Default model | Override |
-| --- | --- | --- |
-| fast | `anthropic/claude-haiku-5-5` | `LLM_TIER_FAST` |
-| standard | `anthropic/claude-sonnet-5-5` | `LLM_TIER_STANDARD` |
-| deep | `anthropic/claude-opus-5-5` | `LLM_TIER_DEEP` |
-
-- An override is a comma-separated list of `provider/model` references. Providers are `anthropic`, `openai`, and `local` for any OpenAI-compatible server.
-- The gateway tries a tier's models in order. It moves to the next only for a retryable error, before anything has streamed. Models without tool support are skipped for requests that use tools.
 - Extended thinking and prompt caching are on for agent runs.
-- **AI credentials:** for Anthropic, each run uses its tenant's own key if one is configured, or else the platform key within the tenant's quota. agent-runtime asks auth-service for it on every run.
+- Each call carries the run's tenant, agent and run IDs, so its cost lands on the right tenant and run.
 
 ## Metering and spend caps
 
 <Screenshot name="agent-usage" alt="AI Usage: spend by tenant against the monthly limit" />
 
-- Every model call writes one row to `agents.llm_usage`: provider, model, input and output tokens, cache reads and writes, cost, and who it was for (tenant, run, agent).
-- Cost comes from a built-in price table. Override it with `LLM_PRICES`.
-- Before each call, the gateway checks the month-to-date spend against the **monthly cap** of the tenant, or of the platform for staff and platform runs. Over the cap, the call fails and isn't retried. If the usage store can't be read, calls are allowed.
+- The [LLM gateway](./llm-gateway.md) records every model call and checks the **monthly cap** before it: the tenant's, or the platform's for staff and platform runs. Over a tenant's cap, the call is refused and isn't retried.
 - Staff set caps in the AI Spend console (`/api/v1/usage/limits`). A tenant's cap comes from its own setting, then the default-tenant setting, then `AGENT_MONTHLY_BUDGET_USD`. The platform cap comes from its setting, then `AGENT_PLATFORM_MONTHLY_BUDGET_USD`. `0` means no cap.
-- Other services that call models (rca-engine, incident-manager, kubeopera-ai, app-advisor-srv, the support chat) meter through `POST /internal/v1/usage` and check caps with `POST /internal/v1/budget/check`, which answers `402` when a cap is used up. All AI spend is in one table under the same caps.
+- Every service's model calls go through the gateway, so all AI spend is in one table under the same caps.
 
 ## Tracing
 
@@ -204,11 +194,7 @@ Internal endpoints take `X-Internal-Key`:
 | `AGENT_RUN_TIMEOUT` | `20m` | Time limit per attempt. |
 | `AGENT_MONTHLY_BUDGET_USD` | `0` | Tenant cap when none is set in the console. `0` = no cap. |
 | `AGENT_PLATFORM_MONTHLY_BUDGET_USD` | `0` | Platform cap when none is set in the console. |
-| `LLM_TIER_FAST`, `LLM_TIER_STANDARD`, `LLM_TIER_DEEP` | see [Models](#models) | Models per tier. |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | — | Anthropic provider. |
-| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | — | OpenAI provider. |
-| `LLM_LOCAL_BASE_URL`, `LLM_LOCAL_API_KEY` | — | OpenAI-compatible local provider. |
-| `LLM_PRICES` | built-in | Price overrides. |
+| `LLM_GATEWAY_URL` | — | The [LLM gateway](./llm-gateway.md). Models, provider keys and prices are set there. |
 | `MCP_SERVERS` | — | External MCP servers, as `name=url,…`. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OpenTelemetry traces. |
 | `K8S_MONITOR_BASE_URL`, `ANOMALY_DETECTOR_BASE_URL`, `INCIDENT_MANAGER_BASE_URL`, `SECURITY_API_BASE_URL`, `CICD_GATEWAY_BASE_URL`, `PREDICTIVE_SCALER_BASE_URL`, `NODES_MANAGER_BASE_URL`, `KUBEOPERA_AI_BASE_URL`, `K8S_OPTIMIZER_BASE_URL`, `APP_ADVISOR_BASE_URL` | localhost | Tool endpoints. |

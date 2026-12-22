@@ -26,7 +26,7 @@ agents/<id>/
 | `runtime`, `interface` | `agent-core`, `run` | What hosts it, and whether it takes runs or answers in a chat. |
 | `scope` | `tenant`, `platform` | Who can use it. A platform-only agent can't be started by a tenant user. |
 | `autonomy` | `propose` | Whether it can propose changes. The policy can override it; see [Policy and approvals](./policy-and-approvals.md). |
-| `model` | tier `standard`, needs tool use | A capability, never a model name. The model gateway picks the model. |
+| `model` | tier `standard`, needs tool use | A capability, never a model name. The [LLM gateway](./llm-gateway.md) picks the model. |
 | `tools` | `rollback_deployment`, access `change` | Every tool the agent may use. A tool that isn't listed is never offered. |
 | `limits` | 15 iterations | How far one run can go. |
 | `evals` | minimum score 0.8 | The release bar for its test scenarios. |
