@@ -30,7 +30,10 @@ Callers ask for an alias, never a model name. An administrator sets each alias's
 | `embed` | Embeddings for knowledge search | An embedding model served by Text Embeddings Inference in the cluster | `LLM_TIER_EMBED` |
 | `rerank` | Re-ranking search results | A reranker served by Text Embeddings Inference in the cluster | `LLM_TIER_RERANK` |
 
-- An override is a comma-separated list of `provider/model` references. Providers are `anthropic`, `openai`, and `local` for any OpenAI-compatible server, such as vLLM or Ollama.
+- An override is a comma-separated list of `provider/model` references. Providers are `anthropic`, `openai`, and local OpenAI-compatible servers, such as vLLM, Ollama or Text Embeddings Inference.
+- Each local server has its own address and key. `local` is the default server. Each other server is named, and its models are `local-<name>/<model>`, for example `local-vllm/qwen3-32b`.
+- A local server's key goes only to that server. Each server has its own circuit breaker, so one failing server does not stop the others.
+- The gateway does not start if an alias names a local server that is not configured.
 - A model swap is configuration. It is rolled out per agent after that agent's evals pass on the new model.
 - For Anthropic, a tenant's call uses the tenant's own key if one is set, or else the platform key within the tenant's quota.
 
@@ -70,6 +73,9 @@ Prompts and completions are not recorded by default; spans carry only their size
 | `DATABASE_URL` | | PostgreSQL, for usage and caps. |
 | `REDIS_URL` | | Redis, for the rate-limit buckets. |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | | Platform provider keys. |
+| `LLM_LOCAL_BASE_URL`, `LLM_LOCAL_API_KEY` | | The default local server, for `local/<model>`. The URL includes `/v1`. |
+| `LLM_LOCAL_SERVERS` | | More local servers as comma-separated `name=url` pairs, for example `vllm=http://vllm:8000/v1,tei=http://tei:8080/v1`. Names use lower-case letters, digits and dashes. |
+| `LLM_LOCAL_<NAME>_API_KEY` | | The key for one named server, with the name in upper case and dashes as underscores. |
 | `LLM_TIER_*` | see Models | Each alias's model list. |
 | `LLM_PRICES` | built in | Overrides the price table used for cost. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | | Where spans and metrics go. |
