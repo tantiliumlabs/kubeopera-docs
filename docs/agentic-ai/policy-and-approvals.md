@@ -124,7 +124,7 @@ When a call needs approval, the gate:
 3. Stores the approval as `pending` with an expiry.
 4. Tells the agent the change is waiting for approval and has **not** been executed.
 
-A retried run doesn't create duplicates: proposals are unique per run, tool and payload hash.
+A retried run doesn't create duplicates: proposals are unique per run, tool and payload hash. A resumed run that repeats a call it already made gets the earlier result back, even after the change was approved, so nobody is asked twice.
 
 ### Approve
 
