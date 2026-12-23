@@ -14,20 +14,20 @@ Agents in Tantilium CloudRunner (TCR) search and cite documents through the **kn
 | Runbooks and post-incident reviews | The platform, and each tenant for its own |
 | Apps' configuration, deploy history and SLOs | Each tenant for its own |
 
-A source is re-indexed when it changes: the docs on each docs release, a runbook when it is saved, an app's data on each deploy.
+A source is re-indexed when it changes: the docs every 6 hours, a runbook when it is saved, an app's data on each deploy. When a page is removed from the docs, its passages are removed too.
 
 ## Ingestion
 
-The ingestion workers take one document per queue message. For each document they:
+The ingestion workers take one job per document from a queue kept in the knowledge service's PostgreSQL database. For each document they:
 
 1. Fetch it and record its source, version, access list and update time.
 2. Convert it to clean text, keeping headings, tables and code.
-3. Split it on its structure, then into passages of 300 to 800 tokens.
+3. Split it on its headings, then into passages of 150 to 400 tokens. The embedding and rerank models read at most 512 tokens.
 4. Prefix each passage with its document title and heading path.
 5. Embed the passages through the gateway's `embed` alias.
 6. Replace the document's old passages in one transaction.
 
-Re-indexing a source means queueing its documents again. A document that has not changed is skipped.
+Re-indexing a source means queueing its documents again. A document that has not changed is skipped. A job that fails is retried up to 8 times, and a job that can never succeed, such as one with no source, is dropped.
 
 ## Search
 
