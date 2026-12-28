@@ -35,7 +35,7 @@ The knowledge service stores passages in PostgreSQL with pgvector, with the tena
 
 1. Runs a vector search and a keyword search, both filtered by tenant and access list inside the query.
 2. Merges the two result lists by rank.
-3. Re-ranks the top 40 through the gateway's `rerank` alias.
+3. Re-ranks the best 12 through the gateway's `rerank` alias. If re-ranking takes longer than 1.5 seconds, the search keeps the merged order.
 4. Returns the best 5 to 10 passages, each with its source, heading and date.
 
 Keyword search finds exact names, such as error codes, CRD names and incident numbers. Vector search finds passages that say the same thing in other words.
