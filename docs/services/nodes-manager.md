@@ -135,6 +135,7 @@ Karpenter adds a node when one or more pods are pending. It chooses the machine 
 
 - Each node pool has a CPU and memory limit. Karpenter does not add a node that would take the pool over its limit; the pod stays pending until room is freed.
 - During scheduled shutdown each pool's limit is lowered to its night limit, zero by default (see [Scheduled shutdown](#scheduled-shutdown)).
+- [Plimsoll](./plimsoll.md), the capacity agent, keeps spare room ready ahead of demand within its own limits and a cost cap per cluster, set on the Capacity page.
 
 ## Consolidation and cost
 
