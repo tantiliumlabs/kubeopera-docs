@@ -34,6 +34,7 @@ Autonomy decides whether an agent can propose changes; see [Policy and approvals
 - **SRE Orchestrator**: starts broad and correlates signals across services. It reports a situation summary, key findings, root cause analysis, recommended actions and monitoring checkpoints. Every automatic investigation uses it.
 - **Incident Responder**: works an incident with the OODA loop (observe, orient, decide, act). It assesses blast radius, finds the cause, proposes runbooks, and drafts the post-incident review.
 - **Node Operations**: reviews node pools, placement, spot use and consolidation, explains pending pods, and proposes drains within PodDisruptionBudgets.
+- **Capacity Reviewer**: reviews [Plimsoll](../services/plimsoll.md)'s plans to remove more than 20% of a pool's nodes at once, and explains its capacity decisions. It can only read; a person can answer on the Capacity page instead.
 - **App Advisor**: reviews one application in its business context and gives prioritized advice.
 - **Load Test Analyst**: compares load-test results with baselines and live metrics to find performance bottlenecks and capacity limits.
 - **Security Auditor**: separates immediate threats from technical debt across vulnerabilities, RBAC, network policy and compliance.
